@@ -13,7 +13,7 @@ cat > "$out/Info.plist" << 'EOF'
 <key>NSBluetoothAlwaysUsageDescription</key><string>Adv Pilot を Muse アプリと BLE ペアリングするために Bluetooth を使います。</string>
 </dict></plist>
 EOF
-swiftc -parse-as-library -framework CoreBluetooth -framework CryptoKit -framework Foundation \
+swiftc -parse-as-library -framework AppKit -framework CoreBluetooth -framework CryptoKit -framework Foundation \
     -Xlinker -sectcreate -Xlinker __TEXT -Xlinker __info_plist -Xlinker "$out/Info.plist" \
     Sources/Core/MusePairing.swift Scripts/muse-pair.swift -o "$out/muse-pair"
 exec "$out/muse-pair" "$@"

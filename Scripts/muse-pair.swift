@@ -3,6 +3,7 @@
 // Copyright (c) Meta Platforms, Inc. and affiliates. Licensed under the Apache License, Version 2.0.
 // Modified for MuseDive for iPhone. See NOTICE and THIRD_PARTY_NOTICES.md.
 
+import AppKit
 import CoreBluetooth
 import CryptoKit
 import Foundation
@@ -22,6 +23,7 @@ final class MuseBLEPairer: NSObject, CBPeripheralManagerDelegate {
     private let assembler = MuseBLEChunkAssembler()
     private let session: MusePairingSession
     private let localName: String
+    private let advertisementMode: String
     private let outPath: String
     private let sdkToken: String
     private var plaintextBlocked = false
@@ -29,18 +31,20 @@ final class MuseBLEPairer: NSObject, CBPeripheralManagerDelegate {
     private var lastTXValue = Data()
     private var completed = false
 
-    init(sdkToken: String, outPath: String) {
+    init(sdkToken: String, outPath: String, advertisementMode: String = "name-only") {
         self.sdkToken = sdkToken
         self.outPath = outPath
+        self.advertisementMode = advertisementMode
         // Deterministic-format locally-administered MAC & gadget-xxxxxx node id
         let hex6 = String(format: "%06x", UInt32.random(in: 0...0xFFFFFF))
         let b1 = hex6.prefix(2), b2 = hex6.dropFirst(2).prefix(2), b3 = hex6.suffix(2)
         let mac = "02:ad:70:\(b1):\(b2):\(b3)"
         let nodeId = "gadget-\(hex6)"
         let deviceId = "hatch-link:\(mac)"
-        // The macOS BLE name proposed in the unmerged muse-gadget-sdk PR #702 (`identity.MACOS_BLE_NAME`):
-        // macOS sends no scan response and drops any name > 8 bytes beside the 128-bit setup UUID.
-        self.localName = "MG-mac"
+        // In `name-only` mode (default, per rjohnt/muse-gadget-macos), advertise the full `MuseGadgetXXXXXX`
+        // name without the 128-bit UUID in the advert packet so macOS never drops the name; the GATT service
+        // remains published normally. In `name-and-service` mode, use the 6-byte `MG-mac` name beside the UUID.
+        self.localName = advertisementMode == "name-and-service" ? "MG-mac" : "MuseGadget\(hex6.uppercased())"
         self.session = MusePairingSession(
             nodeId: nodeId,
             deviceId: deviceId,
@@ -92,12 +96,11 @@ final class MuseBLEPairer: NSObject, CBPeripheralManagerDelegate {
             fputs("Failed to add BLE service: \(error.localizedDescription)\n", stderr)
             exit(1)
         }
-        // Advertise BOTH the 128-bit Link Setup Service UUID and short local name ("MG-mac", <= 8 B)
-        // matching muse-gadget-sdk PR #702 so the Muse iOS app recognizes it as a Link Setup gadget.
-        peripheral.startAdvertising([
-            CBAdvertisementDataLocalNameKey: localName,
-            CBAdvertisementDataServiceUUIDsKey: [serviceUUID],
-        ])
+        var payload: [String: Any] = [CBAdvertisementDataLocalNameKey: localName]
+        if advertisementMode == "name-and-service" {
+            payload[CBAdvertisementDataServiceUUIDsKey] = [serviceUUID]
+        }
+        peripheral.startAdvertising(payload)
     }
 
     func peripheralManagerDidStartAdvertising(_ peripheral: CBPeripheralManager, error: Error?) {
@@ -367,6 +370,7 @@ enum MusePairCLI {
     static func main() {
         var tokenFile = ""
         var outPath = "Config/muse-pairing.json"
+        var advertisementMode = "name-only"
         var timeoutSeconds: Double = 600
         var args = Array(CommandLine.arguments.dropFirst())
         while !args.isEmpty {
@@ -376,6 +380,8 @@ enum MusePairCLI {
                 if !args.isEmpty { tokenFile = args.removeFirst() }
             case "--out":
                 if !args.isEmpty { outPath = args.removeFirst() }
+            case "--advertisement":
+                if !args.isEmpty { advertisementMode = args.removeFirst() }
             case "--timeout":
                 if !args.isEmpty, let v = Double(args.removeFirst()) { timeoutSeconds = v }
             default:
@@ -383,9 +389,14 @@ enum MusePairCLI {
             }
         }
 
+        guard ["name-only", "name-and-service"].contains(advertisementMode) else {
+            fputs("--advertisement must be name-only or name-and-service\n", stderr)
+            exit(2)
+        }
+
         guard !tokenFile.isEmpty,
               let rawToken = try? String(contentsOfFile: tokenFile, encoding: .utf8) else {
-            fputs("Usage: muse-pair --token-file <path-to-mgst-token> [--out Config/muse-pairing.json]\n", stderr)
+            fputs("Usage: muse-pair --token-file <path-to-mgst-token> [--out Config/muse-pairing.json] [--advertisement name-only|name-and-service]\n", stderr)
             exit(2)
         }
         let token = rawToken.trimmingCharacters(in: .whitespacesAndNewlines)
@@ -394,13 +405,15 @@ enum MusePairCLI {
             exit(2)
         }
 
-        let pairer = MuseBLEPairer(sdkToken: token, outPath: outPath)
+        let app = NSApplication.shared
+        app.setActivationPolicy(.accessory)
+        let pairer = MuseBLEPairer(sdkToken: token, outPath: outPath, advertisementMode: advertisementMode)
         withExtendedLifetime(pairer) {
             DispatchQueue.main.asyncAfter(deadline: .now() + timeoutSeconds) {
                 fputs("Pairing timed out after \(Int(timeoutSeconds))s\n", stderr)
                 exit(1)
             }
-            RunLoop.main.run()
+            app.run()
         }
     }
 }

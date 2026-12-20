@@ -115,7 +115,7 @@ bash Scripts/muse-pair.sh --token-file /path/to/sdk-token --out Config/muse-pair
 bash Scripts/device.sh muse-stage Config/muse-pairing.json
 ```
 
-> **注意（macOSと同一iCloudのiPhone間で「Could not connect」になる場合）：** MacとiPhoneのiCloud経由Bluetooth暗号鍵（`CloudPaired`）が片側だけズレていると、接続直後（約0.7秒）で切断されることがあります。①Mac・iPhoneのBluetoothをオフ→オン（またはMac再起動）、②iCloud未サインインのMac別ユーザー／ゲストユーザーで実行、③別端末（Androidや別Apple IDのスマホ）のMuseアプリから`MuseGadgetXXXXXX`を追加、の順に試してください。一覧に出ない場合は`--advertisement name-and-service`もお試しください。
+> **注意（iPhone ⇔ Mac の直接ペアリングで接続直後に切れる／「firmware update」が出る場合）：** `Scripts/muse-pair.sh` は既定で `MG-mac` と公式セットアップ Service UUID を同時広告（`--advertisement name-and-service`）します（UUID を省く `--advertisement name-only` では現行の iOS 版 Muse アプリがファーム更新エラーで拒否します）。iPhone 側にこの Mac の古い Bluetooth 登録が残っていると接続直後（約 0.7 秒）で切断されるため、**iPhone の「設定」>「Bluetooth」でこの Mac の登録を削除**し、Mac・iPhone の Bluetooth をオフ→オンしてから再試行してください。以前に別の広告名で検出していた場合、iOS のキャッシュで一時的に古い名前や Mac 名が表示されることがあります。
 
 「Muse とつなぐ」の「Muse の通話が使えるか確かめる」は、音声や画面を送らずにリアルタイム通話を一度だけ試します。ほかの端末で Muse と通話中だと、その通話は切れます。受付後は最長35秒待ち、通話が始まったらすぐに切ります。2026-12-16 時点では、コミュニティ製ガジェットからの通話は [Muse Gadget SDK の報告 #310](https://github.com/facebookincubator/muse-gadget-sdk/issues/310) で HTTP 404（`not_found`）となっています。
 

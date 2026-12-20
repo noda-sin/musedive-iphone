@@ -19,6 +19,56 @@ enum MuseBLEConstants {
     static let allowedNoiseHosts: Set<String> = ["hatch.metaaivm.com"]
 }
 
+/// BLE advertisement configuration for macOS CoreBluetooth pairing (`Scripts/muse-pair.swift`).
+///
+/// macOS `CBPeripheralManager.startAdvertising(_:)` sends no scan response and silently drops
+/// `CBAdvertisementDataLocalNameKey` when it does not fit beside flags (3 B) and a 128-bit
+/// service UUID (18 B) inside the 31-byte legacy advertisement packet (8 UTF-8 bytes remaining).
+/// Current iOS Muse builds require the Link setup service UUID in the advertisement packet;
+/// advertising by name alone causes the iPhone Muse app to reject the gadget after `device_info`
+/// with a firmware-update error.
+struct MuseBLEAdvertisement: Equatable, Sendable {
+    enum Mode: String, CaseIterable, Sendable {
+        case nameAndService = "name-and-service"
+        case nameOnly = "name-only"
+    }
+
+    static let defaultMode: Mode = .nameAndService
+    static let macOSShortName = "MG-mac"
+    static let maxNameBytesWith128BitUUID = 8
+    static let defaultFirmwareVersion = "1.0.0"
+
+    let mode: Mode
+    let localName: String
+    let serviceUUIDs: [String]
+
+    init(mode: Mode = Self.defaultMode, suffixHex6: String) {
+        self.mode = mode
+        switch mode {
+        case .nameAndService:
+            self.localName = Self.macOSShortName
+            self.serviceUUIDs = [MuseBLEConstants.serviceUUID]
+        case .nameOnly:
+            self.localName = "MuseGadget\(suffixHex6.uppercased())"
+            self.serviceUUIDs = []
+        }
+    }
+
+    /// True when `localName` fits beside flags and one 128-bit service UUID in a 31-byte
+    /// legacy BLE advertisement without CoreBluetooth silently dropping the name.
+    var fitsMacOSAdvertisementWithServiceUUID: Bool {
+        localName.utf8.count <= Self.maxNameBytesWith128BitUUID
+    }
+
+    /// True when `version` is a plain semantic numeric version (`X.Y` or `X.Y.Z`) as expected by
+    /// the Muse iOS app during setup.
+    static func isSemanticFirmwareVersion(_ version: String) -> Bool {
+        let parts = version.split(separator: ".", omittingEmptySubsequences: false)
+        guard parts.count == 2 || parts.count == 3 else { return false }
+        return parts.allSatisfy { !$0.isEmpty && $0.allSatisfy { $0.isASCII && $0.isNumber } }
+    }
+}
+
 enum MuseServerHosts {
     static func apiAllowed(_ url: String?) -> Bool {
         guard let url, !url.isEmpty else { return true }

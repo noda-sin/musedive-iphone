@@ -186,4 +186,47 @@ do {
     expect(false, "Noise XX round-trip threw: \(error)")
 }
 
+// 5. macOS BLE advertisement defaults & device_info contract for current iOS Muse builds
+do {
+    let defaultAdv = MuseBLEAdvertisement(suffixHex6: "a1b2c3")
+    expectEqual(MuseBLEAdvertisement.defaultMode, .nameAndService, "default advertisement mode includes service UUID")
+    expectEqual(defaultAdv.mode, .nameAndService, "default advertisement is name-and-service")
+    expectEqual(defaultAdv.localName, "MG-mac", "macOS default BLE local name is MG-mac")
+    expectEqual(defaultAdv.serviceUUIDs, [MuseBLEConstants.serviceUUID], "default advertisement includes Link setup service UUID")
+    expect(defaultAdv.fitsMacOSAdvertisementWithServiceUUID, "MG-mac fits within macOS 8-byte name budget beside 128-bit UUID")
+    expect(defaultAdv.localName.utf8.count <= 8, "macOS short name is at most 8 UTF-8 bytes")
+
+    let nameOnlyAdv = MuseBLEAdvertisement(mode: .nameOnly, suffixHex6: "a1b2c3")
+    expectEqual(nameOnlyAdv.localName, "MuseGadgetA1B2C3", "name-only mode keeps full MuseGadgetXXXXXX name")
+    expectEqual(nameOnlyAdv.serviceUUIDs, [], "name-only mode omits service UUIDs")
+    expect(!nameOnlyAdv.fitsMacOSAdvertisementWithServiceUUID, "MuseGadgetXXXXXX exceeds macOS 8-byte name budget beside 128-bit UUID")
+
+    expect(MuseBLEAdvertisement.isSemanticFirmwareVersion(MuseBLEAdvertisement.defaultFirmwareVersion), "default firmware version is semantic")
+    expect(MuseBLEAdvertisement.isSemanticFirmwareVersion("2.0.2"), "3-part semver accepted")
+    expect(MuseBLEAdvertisement.isSemanticFirmwareVersion("1.0"), "2-part semver accepted")
+    expect(!MuseBLEAdvertisement.isSemanticFirmwareVersion("unknown"), "unknown rejected as semver")
+    expect(!MuseBLEAdvertisement.isSemanticFirmwareVersion("ios-2.0.2"), "prefixed version rejected as semver")
+    expect(!MuseBLEAdvertisement.isSemanticFirmwareVersion("1.0.0-beta"), "prerelease suffix rejected as semver")
+    expect(!MuseBLEAdvertisement.isSemanticFirmwareVersion(""), "empty version rejected as semver")
+
+    let session = MusePairingSession(
+        nodeId: "gadget-a1b2c3",
+        deviceId: "hatch-link:02:ad:70:a1:b2:c3",
+        mac: "02:ad:70:a1:b2:c3",
+        firmwareVersion: MuseBLEAdvertisement.defaultFirmwareVersion,
+        sdkToken: "mgst_testtoken"
+    )
+    let info = session.deviceInfo(networkReady: true)
+    expectEqual(info["type"] as? String, "device_info", "device_info type")
+    expectEqual(info["node_id"] as? String, "gadget-a1b2c3", "device_info node_id")
+    expectEqual(info["version"] as? String, "1.0.0", "device_info semantic version")
+    expectEqual(info["firmware_version"] as? String, "1.0.0", "device_info semantic firmware_version")
+    expectEqual(info["model"] as? String, "hatch_link", "device_info model")
+    expectEqual(info["pairing_protocol"] as? Int, 5, "device_info pairing_protocol")
+    expectEqual(info["pairing_auth"] as? String, "none", "device_info pairing_auth")
+    expectEqual(info["pairing_auth_epoch"] as? Int, 0, "device_info pairing_auth_epoch")
+    expectEqual(info["pairing_policy"] as? String, "confirm_app", "device_info pairing_policy")
+    expectEqual(info["network_ready"] as? Bool, true, "device_info network_ready")
+}
+
 finish("MuseProtocolTests")

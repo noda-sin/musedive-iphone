@@ -79,6 +79,13 @@ final class MuseBridge: ObservableObject {
               !parsed.node_id.isEmpty, !parsed.access_token.isEmpty, !parsed.refresh_token.isEmpty else {
             return String(localized: "The pairing JSON is not in the right format")
         }
+        return importPairingRecord(parsed)
+    }
+
+    func importPairingRecord(_ parsed: MusePairingRecord) -> String? {
+        guard !parsed.node_id.isEmpty, !parsed.access_token.isEmpty, !parsed.refresh_token.isEmpty else {
+            return String(localized: "The pairing JSON is not in the right format")
+        }
         guard saveToKeychain(parsed) else {
             return String(localized: "Could not save to the keychain")
         }

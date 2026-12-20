@@ -191,6 +191,16 @@
         }
       }
     },
+    "Allow Bluetooth access for MuseDive in Settings.": {
+      "localizations": {
+        "ja": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "設定でMuseDiveのBluetoothアクセスを許可してください。"
+          }
+        }
+      }
+    },
     "Already checking calls.": {
       "localizations": {
         "ja": {
@@ -611,6 +621,16 @@
         }
       }
     },
+    "Connect with the Muse app": {
+      "localizations": {
+        "ja": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "公式Museアプリとつなぐ"
+          }
+        }
+      }
+    },
     "Connected": {
       "localizations": {
         "ja": {
@@ -647,6 +667,16 @@
           "stringUnit": {
             "state": "translated",
             "value": "接続済み。iPhone 側で Bluetooth マウスをペアリングしてください — %@"
+          }
+        }
+      }
+    },
+    "Connected. Tap “Use current connection” in the Muse app…": {
+      "localizations": {
+        "ja": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "接続しました。Museアプリで「Use current connection」をタップしてください…"
           }
         }
       }
@@ -981,6 +1011,16 @@
         }
       }
     },
+    "Enter a Muse SDK token starting with mgst_.": {
+      "localizations": {
+        "ja": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "mgst_で始まるMuse SDKトークンを入力してください。"
+          }
+        }
+      }
+    },
     "First connect the board and turn on AssistiveTouch (01 and 02).": {
       "localizations": {
         "ja": {
@@ -1081,6 +1121,16 @@
         }
       }
     },
+    "If it disconnects right away, open Settings → Bluetooth on the other phone, forget any old entry for this device, toggle Bluetooth off and on, and retry.": {
+      "localizations": {
+        "ja": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "すぐ切れる場合は、相手スマホの「設定→Bluetooth」からこの端末の古い登録を削除し、Bluetoothをオフ→オンにしてやり直してください。"
+          }
+        }
+      }
+    },
     "If the pointer is off, press “Line up the pointer again”": {
       "localizations": {
         "ja": {
@@ -1107,6 +1157,16 @@
           "stringUnit": {
             "state": "translated",
             "value": "取り込む"
+          }
+        }
+      }
+    },
+    "Import JSON from a Mac or PC": {
+      "localizations": {
+        "ja": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Mac／PCで作ったJSONを取り込む"
           }
         }
       }
@@ -1411,6 +1471,16 @@
         }
       }
     },
+    "Linked to Muse (%@).": {
+      "localizations": {
+        "ja": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Museと連携できました（%@）。"
+          }
+        }
+      }
+    },
     "Listening (⏸ sends)": {
       "localizations": {
         "ja": {
@@ -1487,6 +1557,16 @@
           "stringUnit": {
             "state": "translated",
             "value": "Muse"
+          }
+        }
+      }
+    },
+    "Muse SDK token (mgst_…)": {
+      "localizations": {
+        "ja": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Muse SDKトークン（mgst_…）"
           }
         }
       }
@@ -1921,6 +2001,16 @@
         }
       }
     },
+    "On a Mac, run Scripts/muse-pair.sh (advertises MG-mac with the setup UUID), choose MG-mac in the iPhone Muse app, and tap “Use current connection” on the Wi-Fi screen (no password needed). If it drops right away, forget this Mac in iPhone Settings → Bluetooth and retry. Paste the saved JSON below.": {
+      "localizations": {
+        "ja": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "MacでScripts/muse-pair.shを実行（MG-macとUUIDを同時広告）し、iPhoneのMuseアプリで「MG-mac」を選んでWi-Fi画面で「Use current connection」をタップしてください（パスワード不要）。すぐ切れる場合はiPhoneの「設定→Bluetooth」からこのMacの登録を削除して再試行してください。保存されたJSONを下に貼り付けて取り込めます。"
+          }
+        }
+      }
+    },
     "On iPhone the board's pointer only moves while AssistiveTouch is on. Turn on %@ and leave “%@” on the same page off. It gets a ✓ when the click test passes or the pointer moves for Muse.": {
       "localizations": {
         "ja": {
@@ -2047,6 +2137,16 @@
           "stringUnit": {
             "state": "translated",
             "value": "時間切れ"
+          }
+        }
+      }
+    },
+    "Pair again with another phone (MG-ios)": {
+      "localizations": {
+        "ja": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "別スマホで再ペアリング（MG-ios）"
           }
         }
       }
@@ -2631,12 +2731,32 @@
         }
       }
     },
+    "Start Bluetooth pairing (MG-ios)": {
+      "localizations": {
+        "ja": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Bluetoothペアリングを始める（MG-ios）"
+          }
+        }
+      }
+    },
     "Start the click test": {
       "localizations": {
         "ja": {
           "stringUnit": {
             "state": "translated",
             "value": "クリックテストを始める"
+          }
+        }
+      }
+    },
+    "Starting Bluetooth…": {
+      "localizations": {
+        "ja": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Bluetoothを準備中…"
           }
         }
       }
@@ -2687,6 +2807,16 @@
           "stringUnit": {
             "state": "translated",
             "value": "止める"
+          }
+        }
+      }
+    },
+    "Stop Bluetooth pairing": {
+      "localizations": {
+        "ja": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Bluetoothペアリングを止める"
           }
         }
       }
@@ -3351,6 +3481,16 @@
         }
       }
     },
+    "This device cannot advertise over Bluetooth LE.": {
+      "localizations": {
+        "ja": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "この端末はBluetooth LEの広告に対応していません。"
+          }
+        }
+      }
+    },
     "This iPhone": {
       "localizations": {
         "ja": {
@@ -3417,6 +3557,16 @@
           "stringUnit": {
             "state": "translated",
             "value": "うまくいかない時"
+          }
+        }
+      }
+    },
+    "Turn Bluetooth on in Settings and try again.": {
+      "localizations": {
+        "ja": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "設定でBluetoothをオンにしてからやり直してください。"
           }
         }
       }
@@ -3621,6 +3771,16 @@
         }
       }
     },
+    "Waiting for the Muse app to select MG-ios…": {
+      "localizations": {
+        "ja": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "公式MuseアプリでMG-iosが選ばれるのを待機中…"
+          }
+        }
+      }
+    },
     "Waiting for the board to connect. Until then Muse can do nothing.": {
       "localizations": {
         "ja": {
@@ -3747,6 +3907,16 @@
           "stringUnit": {
             "state": "translated",
             "value": "MuseDive のショートカットを AssistiveTouch の %@ に割り当てると、どのアプリからでも押すだけで話せます。MuseDive が設定するか、一度使うと ✓ が付きます。"
+          }
+        }
+      }
+    },
+    "With a second phone (another iPhone or Android), enter your Muse SDK token (mgst_…) and tap Start. In the official Muse app on the other phone, enable Allow community devices, choose MG-ios, and tap “Use current connection” on the Wi-Fi screen (no password needed).": {
+      "localizations": {
+        "ja": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "別のスマホ（他のiPhoneやAndroid）があればMac不要でつなげます。Muse SDKトークン（mgst_…）を入力して開始を押し、別スマホの公式Museアプリで「Allow community devices」をオンにして「MG-ios」を選び、Wi-Fi画面で「Use current connection」をタップしてください（パスワード不要）。"
           }
         }
       }

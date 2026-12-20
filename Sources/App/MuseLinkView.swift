@@ -12,6 +12,8 @@ struct MuseLinkView: View {
     @ObservedObject var muse: MuseBridge
     /// Waiting or at work: the link may be looked at but not undone or replaced until "止める".
     let busy: Bool
+    @StateObject private var peripheral = MuseBLEPeripheral()
+    @State private var sdkToken = ""
     @State private var pairingJSON = ""
     @State private var problem: String?
     @State private var confirmCall = false
@@ -35,11 +37,15 @@ struct MuseLinkView: View {
                         Button { muse.connect() } label: { ActionRow("Check the connection") }
                         Group {
                             Button("Unlink…", role: .destructive) { confirmForget = true }
+                            DisclosureGroup("Pair again with another phone (MG-ios)") { blePairer }
                             DisclosureGroup("Paste the link details again") { editor }
                         }.disabled(busy || muse.probingCall)
-                    } else { editor.disabled(busy) }
+                    } else {
+                        blePairer.disabled(busy)
+                        DisclosureGroup("Import JSON from a Mac or PC") { editor.disabled(busy) }
+                    }
                 } header: {
-                    if !muse.paired { SectionHeading(code: "02  link", title: "Import the link details") }
+                    if !muse.paired { SectionHeading(code: "02  link", title: "Connect with the Muse app") }
                 } footer: { Text(busy ? String(localized: "Until “Stop” is pressed, the link cannot be undone or replaced.") + "\n" + Self.nameNotice : Self.nameNotice).foregroundStyle(Theme.ink2) }
                 Section {
                     Button {
@@ -63,14 +69,65 @@ struct MuseLinkView: View {
         }
         .navigationTitle("Connect Muse")
         .tint(Theme.ink).scrollContentBackground(.hidden).background(Theme.paper)
+        .onAppear {
+            peripheral.onPaired = { record in
+                muse.importPairingRecord(record)
+            }
+        }
+        .onDisappear { peripheral.stop() }
         .confirmationDialog("Once unlinked, Muse cannot use this iPhone until the link details are imported again", isPresented: $confirmForget, titleVisibility: .visible) {
             Button("Unlink", role: .destructive) { muse.forget() }
             Button("Not now", role: .cancel) {}
         }
     }
 
+    @ViewBuilder private var blePairer: some View {
+        Text("With a second phone (another iPhone or Android), enter your Muse SDK token (mgst_…) and tap Start. In the official Muse app on the other phone, enable Allow community devices, choose MG-ios, and tap “Use current connection” on the Wi-Fi screen (no password needed).")
+            .font(.footnote)
+        SecureField("Muse SDK token (mgst_…)", text: $sdkToken)
+            .font(Theme.Typography.raw)
+            .textInputAutocapitalization(.never)
+            .autocorrectionDisabled()
+            .disabled(peripheral.isRunning)
+        if peripheral.isRunning {
+            Button("Stop Bluetooth pairing", role: .destructive) { peripheral.stop() }
+        } else {
+            Button {
+                peripheral.start(sdkToken: sdkToken)
+            } label: {
+                ActionRow("Start Bluetooth pairing (MG-ios)")
+            }
+            .disabled(sdkToken.trimmingCharacters(in: .whitespacesAndNewlines).isEmpty)
+        }
+        switch peripheral.phase {
+        case .idle:
+            EmptyView()
+        case .starting:
+            ProgressView("Starting Bluetooth…")
+        case .advertising:
+            VStack(alignment: .leading, spacing: 6) {
+                ProgressView("Waiting for the Muse app to select MG-ios…")
+                if peripheral.showRecoveryHint {
+                    Text("If it disconnects right away, open Settings → Bluetooth on the other phone, forget any old entry for this device, toggle Bluetooth off and on, and retry.")
+                        .font(.caption)
+                        .foregroundStyle(Theme.caution)
+                }
+            }
+        case .connected:
+            ProgressView("Connected. Tap “Use current connection” in the Muse app…")
+        case .paired(let nodeId):
+            Text("Linked to Muse (\(nodeId)).")
+                .font(.footnote)
+                .foregroundStyle(Theme.ink2)
+        case .failed(let message):
+            Text(message)
+                .font(.caption)
+                .foregroundStyle(Theme.caution)
+        }
+    }
+
     @ViewBuilder private var editor: some View {
-        Text("The easiest way is to make the link details with Scripts/muse-pair.sh on a Mac and put them on this iPhone with Scripts/device.sh muse-stage. Pasting the JSON here works too.")
+        Text("On a Mac, run Scripts/muse-pair.sh (advertises MG-mac with the setup UUID), choose MG-mac in the iPhone Muse app, and tap “Use current connection” on the Wi-Fi screen (no password needed). If it drops right away, forget this Mac in iPhone Settings → Bluetooth and retry. Paste the saved JSON below.")
             .font(.footnote)
         TextEditor(text: $pairingJSON).font(Theme.Typography.raw).frame(minHeight: 110)
             .textInputAutocapitalization(.never).autocorrectionDisabled()

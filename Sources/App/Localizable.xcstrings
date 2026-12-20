@@ -1101,16 +1101,6 @@
         }
       }
     },
-    "Do not tap with your finger": {
-      "localizations": {
-        "ja": {
-          "stringUnit": {
-            "state": "translated",
-            "value": "指で触らずにお待ちください"
-          }
-        }
-      }
-    },
     "ESP32 board": {
       "localizations": {
         "ja": {
@@ -3511,6 +3501,26 @@
         }
       }
     },
+    "Tap “Start the click test” below": {
+      "localizations": {
+        "ja": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "下の「クリックテストを始める」を押してください"
+          }
+        }
+      }
+    },
+    "Testing… do not touch the screen": {
+      "localizations": {
+        "ja": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "テスト中です。画面に触れずにお待ちください…"
+          }
+        }
+      }
+    },
     "Text must be 1 to 40 characters": {
       "localizations": {
         "ja": {
@@ -3627,16 +3637,6 @@
           "stringUnit": {
             "state": "translated",
             "value": "ボードで設定アプリのバッテリー画面を開いて、動きを確かめます。"
-          }
-        }
-      }
-    },
-    "The board will click here automatically": {
-      "localizations": {
-        "ja": {
-          "stringUnit": {
-            "state": "translated",
-            "value": "ボードがここを自動で押します"
           }
         }
       }

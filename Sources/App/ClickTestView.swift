@@ -18,13 +18,17 @@ struct ClickTestView: View {
             } label: {
                 VStack(spacing: 10) {
                     Image(systemName: tapped ? "checkmark.circle.fill" : "scope").font(.largeTitle)
-                    Text(tapped ? LocalizedStringKey("It arrived") : LocalizedStringKey("The board will click here automatically"))
-                        .font(.title3.bold())
-                        .multilineTextAlignment(.center)
-                    if !tapped {
-                        Text("Do not tap with your finger")
-                            .font(.caption)
-                            .opacity(0.85)
+                    if tapped {
+                        Text("It arrived").font(.title2.bold())
+                    } else if session.busy {
+                        Text("Testing… do not touch the screen")
+                            .font(.title3.bold())
+                            .multilineTextAlignment(.center)
+                    } else {
+                        Text("Tap “Start the click test” below")
+                            .font(.callout.bold())
+                            .multilineTextAlignment(.center)
+                            .opacity(0.9)
                     }
                 }
                 .padding(.horizontal, 16)

@@ -191,6 +191,16 @@
         }
       }
     },
+    "All steps": {
+      "localizations": {
+        "ja": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "一覧を見る"
+          }
+        }
+      }
+    },
     "Allow": {
       "localizations": {
         "ja": {
@@ -287,6 +297,16 @@
           "stringUnit": {
             "state": "translated",
             "value": "同じ Muse に話しかけられる人は、ほかの端末（Muse アプリやスタックチャン）からでもこの iPhone を操作できます。"
+          }
+        }
+      }
+    },
+    "Back": {
+      "localizations": {
+        "ja": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "戻る"
           }
         }
       }
@@ -1061,6 +1081,16 @@
         }
       }
     },
+    "Everything is ready. Tap Start to return home.": {
+      "localizations": {
+        "ja": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "準備が整いました。「始める」を押してホームへ戻れます。"
+          }
+        }
+      }
+    },
     "First connect the board and turn on AssistiveTouch (01 and 02).": {
       "localizations": {
         "ja": {
@@ -1787,6 +1817,16 @@
           "stringUnit": {
             "state": "translated",
             "value": "Muse「%@」"
+          }
+        }
+      }
+    },
+    "Next": {
+      "localizations": {
+        "ja": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "次へ"
           }
         }
       }
@@ -2821,6 +2861,16 @@
         }
       }
     },
+    "Skip for now": {
+      "localizations": {
+        "ja": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "あとで設定"
+          }
+        }
+      }
+    },
     "Skipped": {
       "localizations": {
         "ja": {
@@ -2837,6 +2887,16 @@
           "stringUnit": {
             "state": "translated",
             "value": "話してください"
+          }
+        }
+      }
+    },
+    "Start": {
+      "localizations": {
+        "ja": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "始める"
           }
         }
       }
@@ -2896,7 +2956,7 @@
         "ja": {
           "stringUnit": {
             "state": "translated",
-            "value": "手順 %1$lld/%2$lld"
+            "value": "ステップ %lld / %lld"
           }
         }
       }
@@ -2907,6 +2967,16 @@
           "stringUnit": {
             "state": "translated",
             "value": "手順 %lld/%lld"
+          }
+        }
+      }
+    },
+    "Step-by-step": {
+      "localizations": {
+        "ja": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "1つずつ進む"
           }
         }
       }
@@ -3627,6 +3697,16 @@
           "stringUnit": {
             "state": "translated",
             "value": "この iPhone ではアバターを出せません（ピクチャ・イン・ピクチャが使えません）"
+          }
+        }
+      }
+    },
+    "This step is ready. Tap Next to continue.": {
+      "localizations": {
+        "ja": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "このステップはOKです。「次へ」を押して進んでください。"
           }
         }
       }

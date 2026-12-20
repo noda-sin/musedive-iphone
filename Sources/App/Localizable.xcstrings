@@ -1121,6 +1121,16 @@
         }
       }
     },
+    "Enter your Muse SDK token": {
+      "localizations": {
+        "ja": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Muse SDKトークンを入力する"
+          }
+        }
+      }
+    },
     "Enter your Muse SDK token (mgst_…) and tap Start. On the other phone's Muse app, enable Allow community devices, select “MG-ios”, and tap “Use current connection”.": {
       "localizations": {
         "ja": {
@@ -1177,6 +1187,16 @@
           "stringUnit": {
             "state": "translated",
             "value": "文字を貼るアプリ（メモ・LINE など）ごとに、%@ を「許可」にします。"
+          }
+        }
+      }
+    },
+    "Get SDK token (gadgets.muse.ai) ↗": {
+      "localizations": {
+        "ja": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "SDKトークンを取得（gadgets.muse.ai）↗"
           }
         }
       }
@@ -1851,6 +1871,16 @@
         }
       }
     },
+    "Muse requires a free SDK token (starting with mgst_) for community gadgets. Open the Muse page below, copy your token, and paste it into the “MuseDive” tab of Muse Pair on your Mac.": {
+      "localizations": {
+        "ja": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Museのカスタムガジェット連携には無料のSDKトークン（mgst_…）が必要です。下のページからトークンをコピーし、MacのMuse Pair「MuseDive」タブに貼り付けてください。"
+          }
+        }
+      }
+    },
     "Muse sees this iPhone as “%@”.": {
       "localizations": {
         "ja": {
@@ -2211,6 +2241,16 @@
         }
       }
     },
+    "Once you paste the mgst_… token in Muse Pair on your Mac and start pairing, tap Next below.": {
+      "localizations": {
+        "ja": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "MacのMuse Pairにmgst_…トークンを貼り付けてペアリングを開始したら、下の「次へ」を押してください。"
+          }
+        }
+      }
+    },
     "One-time code": {
       "localizations": {
         "ja": {
@@ -2287,6 +2327,16 @@
           "stringUnit": {
             "state": "translated",
             "value": "このiPhoneの公式Museアプリで「設定→Devices→Developer mode→Allow community devices」をオンにし、「Add Device→MG-mac」を選びます。"
+          }
+        }
+      }
+    },
+    "Open the official Muse app on this iPhone → Settings → Devices → Developer mode → enable “Allow community devices”.": {
+      "localizations": {
+        "ja": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "このiPhoneの公式Museアプリで「設定→Devices→Developer mode→Allow community devices」をオンにします。"
           }
         }
       }
@@ -2981,6 +3031,16 @@
         }
       }
     },
+    "Share Mac app link…": {
+      "localizations": {
+        "ja": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Macアプリのリンクを共有…"
+          }
+        }
+      }
+    },
     "Share the entire screen: choose “%@”": {
       "localizations": {
         "ja": {
@@ -3341,12 +3401,32 @@
         }
       }
     },
+    "Tap Add Device and choose “MG-mac”.": {
+      "localizations": {
+        "ja": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "「Add Device」をタップして「MG-mac」を選びます。"
+          }
+        }
+      }
+    },
     "Tap below and choose your Mac in AirDrop. Your Mac will download Muse Pair automatically—unzip and open it.": {
       "localizations": {
         "ja": {
           "stringUnit": {
             "state": "translated",
             "value": "下のボタンからAirDropでMacを選ぶと自動でダウンロードが始まります。解凍してMuse Pairを開いてください。"
+          }
+        }
+      }
+    },
+    "Tap below to open the Share sheet, then choose AirDrop (or Mail / LINE) to send the link to your Mac. Or open this URL directly on your Mac:": {
+      "localizations": {
+        "ja": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "下のボタンから共有画面を開き、AirDrop（またはメール・LINE等）でMacへ送ってください。Macのブラウザで下のURLを直接開いてもダウンロードできます："
           }
         }
       }
@@ -3947,6 +4027,16 @@
           "stringUnit": {
             "state": "translated",
             "value": "ホーム画面へ"
+          }
+        }
+      }
+    },
+    "Token entered": {
+      "localizations": {
+        "ja": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "トークンを入れた → 次へ"
           }
         }
       }

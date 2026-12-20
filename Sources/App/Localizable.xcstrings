@@ -1871,12 +1871,12 @@
         }
       }
     },
-    "Muse requires a free SDK token (starting with mgst_) for community gadgets. Open the Muse page below, copy your token, and paste it into the “MuseDive” tab of Muse Pair on your Mac.": {
+    "Muse requires a free SDK token (starting with mgst_) for community gadgets. Open the Muse page below, copy your token, and paste it into Muse Pair on your Mac.": {
       "localizations": {
         "ja": {
           "stringUnit": {
             "state": "translated",
-            "value": "Museのカスタムガジェット連携には無料のSDKトークン（mgst_…）が必要です。下のページからトークンをコピーし、MacのMuse Pair「MuseDive」タブに貼り付けてください。"
+            "value": "Museのカスタムガジェット連携には無料のSDKトークン（mgst_…）が必要です。下のページからトークンをコピーし、MacのMuse Pairに貼り付けてください。"
           }
         }
       }

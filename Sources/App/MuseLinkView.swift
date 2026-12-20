@@ -288,7 +288,7 @@ struct MuseLinkView: View {
     @ViewBuilder private var macGetTokenPage: some View {
         Text("Enter your Muse SDK token")
             .font(.title2.bold())
-        Text("Muse requires a free SDK token (starting with mgst_) for community gadgets. Open the Muse page below, copy your token, and paste it into the “MuseDive” tab of Muse Pair on your Mac.")
+        Text("Muse requires a free SDK token (starting with mgst_) for community gadgets. Open the Muse page below, copy your token, and paste it into Muse Pair on your Mac.")
             .font(.subheadline)
             .foregroundStyle(Theme.ink2)
 

@@ -15,8 +15,6 @@ struct MuseLinkView: View {
     private enum WizardStep: Equatable {
         case chooseMethod
         case macSendLink
-        case macGetToken
-        case macPairInMuse
         case macScanQR
         case secondPhoneBLE
         case pasteJSON
@@ -81,16 +79,14 @@ struct MuseLinkView: View {
         switch step {
         case .chooseMethod: return 0
         case .macSendLink, .secondPhoneBLE, .pasteJSON: return 1
-        case .macGetToken: return 2
-        case .macPairInMuse: return 3
-        case .macScanQR: return 4
+        case .macScanQR: return 2
         }
     }
 
     private var wizardTotalSteps: Int {
         switch step {
         case .secondPhoneBLE, .pasteJSON: return 2
-        default: return 5
+        default: return 3
         }
     }
 
@@ -112,8 +108,6 @@ struct MuseLinkView: View {
                     switch step {
                     case .chooseMethod: chooseMethodPage
                     case .macSendLink: macSendLinkPage
-                    case .macGetToken: macGetTokenPage
-                    case .macPairInMuse: macPairInMusePage
                     case .macScanQR: macScanQRPage
                     case .secondPhoneBLE: secondPhonePage
                     case .pasteJSON: pasteJSONPage
@@ -150,9 +144,7 @@ struct MuseLinkView: View {
 
     private var primaryNextLabel: LocalizedStringKey? {
         switch step {
-        case .macSendLink: return "Opened on Mac"
-        case .macGetToken: return "Token entered"
-        case .macPairInMuse: return "I see the QR code"
+        case .macSendLink: return "I see the QR code"
         default: return nil
         }
     }
@@ -164,21 +156,15 @@ struct MuseLinkView: View {
         case .macSendLink, .secondPhoneBLE, .pasteJSON:
             peripheral.stop()
             step = .chooseMethod
-        case .macGetToken:
-            step = .macSendLink
-        case .macPairInMuse:
-            step = .macGetToken
         case .macScanQR:
-            step = .macPairInMuse
+            step = .macSendLink
         }
     }
 
     private func goNext() {
         problem = nil
         switch step {
-        case .macSendLink: step = .macGetToken
-        case .macGetToken: step = .macPairInMuse
-        case .macPairInMuse: step = .macScanQR
+        case .macSendLink: step = .macScanQR
         default: break
         }
     }
@@ -251,9 +237,9 @@ struct MuseLinkView: View {
 
     // Page 2 (Mac): Share link to Mac
     @ViewBuilder private var macSendLinkPage: some View {
-        Text("Open Muse Pair on your Mac")
+        Text("Pair with Muse Pair on your Mac")
             .font(.title2.bold())
-        Text("Tap below to open the Share sheet, then choose AirDrop (or Mail / LINE) to send the link to your Mac. Or open this URL directly on your Mac:")
+        Text("Send the link below to your Mac (via AirDrop, Mail, or LINE) or open it directly on your Mac. Follow the steps in Muse Pair until the QR code appears, then tap Next.")
             .font(.subheadline)
             .foregroundStyle(Theme.ink2)
 
@@ -284,47 +270,7 @@ struct MuseLinkView: View {
         .buttonStyle(InstrumentKey())
     }
 
-    // Page 3 (Mac): Get Muse SDK token (mgst_...)
-    @ViewBuilder private var macGetTokenPage: some View {
-        Text("Enter your Muse SDK token")
-            .font(.title2.bold())
-        Text("Muse requires a free SDK token (starting with mgst_) for community gadgets. Open the Muse page below, copy your token, and paste it into Muse Pair on your Mac.")
-            .font(.subheadline)
-            .foregroundStyle(Theme.ink2)
-
-        Link(destination: Self.sdkTokensURL) {
-            Label("Get SDK token (gadgets.muse.ai) ↗", systemImage: "key.fill")
-                .font(.headline)
-                .frame(maxWidth: .infinity)
-                .padding(.vertical, 14)
-                .foregroundStyle(.white)
-                .background(Theme.hero, in: RoundedRectangle(cornerRadius: 14))
-        }
-
-        Text("Once you paste the mgst_… token in Muse Pair on your Mac and start pairing, tap Next below.")
-            .font(.footnote)
-            .foregroundStyle(Theme.ink2)
-    }
-
-    // Page 4 (Mac): Pair MG-mac in Muse app
-    @ViewBuilder private var macPairInMusePage: some View {
-        Text("Pair MG-mac in the Muse app")
-            .font(.title2.bold())
-
-        VStack(alignment: .leading, spacing: 14) {
-            numberedRow(1, "Open the official Muse app on this iPhone → Settings → Devices → Developer mode → enable “Allow community devices”.")
-            numberedRow(2, "Tap Add Device and choose “MG-mac”.")
-            numberedRow(3, "When asked for Wi-Fi, tap “Use current connection” (no password needed). A QR code will appear on your Mac.")
-        }
-
-        Text("Tip: If MG-mac disconnects right away, open iPhone Settings → Bluetooth, forget any old entry for your Mac, toggle Bluetooth off/on, and retry.")
-            .font(.caption)
-            .foregroundStyle(Theme.ink2)
-            .padding(12)
-            .background(Theme.surface, in: RoundedRectangle(cornerRadius: 12))
-    }
-
-    // Page 4 (Mac): Scan QR
+    // Page 3 (Mac): Scan QR
     @ViewBuilder private var macScanQRPage: some View {
         Text("Scan the QR code on your Mac")
             .font(.title2.bold())

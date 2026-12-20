@@ -21,8 +21,6 @@ struct SetupView: View {
     private enum Page: Hashable {
         case museMethod
         case macShareApp
-        case macSDKToken
-        case macPairMuse
         case macScanQR
         case secondPhoneBLE
         case pasteJSON
@@ -71,7 +69,7 @@ struct SetupView: View {
         var list: [Page] = [.museMethod]
         switch pairMethod {
         case .mac:
-            list += [.macShareApp, .macSDKToken, .macPairMuse, .macScanQR]
+            list += [.macShareApp, .macScanQR]
         case .secondPhone:
             list += [.secondPhoneBLE]
         case .json:
@@ -155,7 +153,7 @@ struct SetupView: View {
 
     private func isMusePage(_ page: Page) -> Bool {
         switch page {
-        case .museMethod, .macShareApp, .macSDKToken, .macPairMuse, .macScanQR, .secondPhoneBLE, .pasteJSON:
+        case .museMethod, .macShareApp, .macScanQR, .secondPhoneBLE, .pasteJSON:
             return true
         case .board, .assistiveTouch, .permissions, .roundButton, .keyboard:
             return false
@@ -276,7 +274,7 @@ struct SetupView: View {
                             currentIndex += 1
                         }
                     } label: {
-                        let highlight = pageReady || page == .museMethod || page == .macShareApp || page == .macSDKToken || page == .macPairMuse
+                        let highlight = pageReady || page == .museMethod || page == .macShareApp
                         Text(nextButtonLabel(for: page, ready: pageReady))
                             .font(.headline)
                             .frame(minWidth: 132)
@@ -300,7 +298,7 @@ struct SetupView: View {
 
     private func isPageDone(_ page: Page) -> Bool {
         switch page {
-        case .museMethod, .macShareApp, .macSDKToken, .macPairMuse, .macScanQR, .secondPhoneBLE, .pasteJSON:
+        case .museMethod, .macShareApp, .macScanQR, .secondPhoneBLE, .pasteJSON:
             return progress.musePaired
         case .board: return progress.done(.board)
         case .assistiveTouch: return progress.done(.assistiveTouch)
@@ -313,7 +311,7 @@ struct SetupView: View {
     private func nextButtonLabel(for page: Page, ready: Bool) -> LocalizedStringKey {
         if ready { return "Next" }
         switch page {
-        case .museMethod, .macShareApp, .macSDKToken, .macPairMuse:
+        case .museMethod, .macShareApp:
             return "Next"
         default:
             return "Skip for now"
@@ -323,9 +321,7 @@ struct SetupView: View {
     private func pageTitle(for page: Page) -> LocalizedStringKey {
         switch page {
         case .museMethod: "Connect Muse"
-        case .macShareApp: "Open Muse Pair on your Mac"
-        case .macSDKToken: "Enter your Muse SDK token"
-        case .macPairMuse: "Pair MG-mac in the Muse app"
+        case .macShareApp: "Pair with Muse Pair on your Mac"
         case .macScanQR: "Scan the QR code on your Mac"
         case .secondPhoneBLE: "Pair with a second phone"
         case .pasteJSON: "Paste pairing JSON"
@@ -373,7 +369,7 @@ struct SetupView: View {
             }
 
         case .macShareApp:
-            Text("Tap below to open the Share sheet, then choose AirDrop (or Mail / LINE) to send the link to your Mac. Or open this URL directly on your Mac:")
+            Text("Send the link below to your Mac (via AirDrop, Mail, or LINE) or open it directly on your Mac. Follow the steps in Muse Pair until the QR code appears, then tap Next.")
                 .font(.subheadline)
                 .foregroundStyle(Theme.ink2)
 
@@ -402,37 +398,6 @@ struct SetupView: View {
                     .frame(maxWidth: .infinity)
             }
             .buttonStyle(InstrumentKey())
-
-        case .macSDKToken:
-            Text("Muse requires a free SDK token (starting with mgst_) for community gadgets. Open the Muse page below, copy your token, and paste it into Muse Pair on your Mac.")
-                .font(.subheadline)
-                .foregroundStyle(Theme.ink2)
-
-            Link(destination: MuseLinkView.sdkTokensURL) {
-                Label("Get SDK token (gadgets.muse.ai) ↗", systemImage: "key.fill")
-                    .font(.headline)
-                    .frame(maxWidth: .infinity)
-                    .padding(.vertical, 14)
-                    .foregroundStyle(.white)
-                    .background(Theme.hero, in: RoundedRectangle(cornerRadius: 14))
-            }
-
-            Text("Once you paste the mgst_… token in Muse Pair on your Mac and start pairing, tap Next below.")
-                .font(.footnote)
-                .foregroundStyle(Theme.ink2)
-
-        case .macPairMuse:
-            VStack(alignment: .leading, spacing: 14) {
-                numberedRow(1, "Open the official Muse app on this iPhone → Settings → Devices → Developer mode → enable “Allow community devices”.")
-                numberedRow(2, "Tap Add Device and choose “MG-mac”.")
-                numberedRow(3, "When asked for Wi-Fi, tap “Use current connection” (no password needed). A QR code will appear on your Mac.")
-            }
-
-            Text("Tip: If MG-mac disconnects right away, open iPhone Settings → Bluetooth, forget any old entry for your Mac, toggle Bluetooth off/on, and retry.")
-                .font(.caption)
-                .foregroundStyle(Theme.ink2)
-                .padding(12)
-                .background(Theme.surface, in: RoundedRectangle(cornerRadius: 12))
 
         case .macScanQR:
             Text("Point this iPhone's camera at the QR code shown in Muse Pair. MuseDive will link automatically.")

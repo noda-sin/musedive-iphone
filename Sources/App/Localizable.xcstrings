@@ -2491,6 +2491,16 @@
         }
       }
     },
+    "Pair with Muse Pair on your Mac": {
+      "localizations": {
+        "ja": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "MacのMuse Pairでペアリングする"
+          }
+        }
+      }
+    },
     "Pair with a second phone": {
       "localizations": {
         "ja": {
@@ -2997,6 +3007,16 @@
           "stringUnit": {
             "state": "translated",
             "value": "AirDropでMuse PairをMacへ送り、1回ペアリングしてQRを読み取ります。"
+          }
+        }
+      }
+    },
+    "Send the link below to your Mac (via AirDrop, Mail, or LINE) or open it directly on your Mac. Follow the steps in Muse Pair until the QR code appears, then tap Next.": {
+      "localizations": {
+        "ja": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "下のリンクをMacへ送る（AirDrop・メール・LINE等）か、Macで直接開いてください。MacのMuse Pairの案内どおりに進めてQRコードが出たら「次へ」を押してください。"
           }
         }
       }

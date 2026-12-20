@@ -9,7 +9,7 @@ extension MuseBridge {
 
 struct MuseLinkView: View {
     static var nameNotice: String { String(localized: "Muse sees this iPhone as “\(MuseBridge.displayName)”.") }
-    static let macPairDownloadURL = URL(string: "https://github.com/notef-neighbor/musedive-iphone/releases/latest")!
+    static let macPairDownloadURL = URL(string: "https://museearth.ai/download/muse-pair")!
     @ObservedObject var muse: MuseBridge
     /// Waiting or at work: the link may be looked at but not undone or replaced until "止める".
     let busy: Bool
@@ -93,7 +93,7 @@ struct MuseLinkView: View {
     }
 
     @ViewBuilder private var macPairSection: some View {
-        Text("1. Send the MuseDive Pair link to your Mac via AirDrop and open it.\n2. Pair MG-mac in the iPhone Muse app and tap “Use current connection” (no Wi-Fi password needed).\n3. Scan the QR code shown on your Mac.")
+        Text("1. Send the Muse Pair link to your Mac via AirDrop, open Muse Pair, and choose the MuseDive tab.\n2. Pair MG-mac in the iPhone Muse app and tap “Use current connection” (no Wi-Fi password needed).\n3. Scan the QR code shown on your Mac.")
             .font(.footnote)
         ShareLink(item: Self.macPairDownloadURL) {
             ActionRow("Send Mac app link (AirDrop…)")

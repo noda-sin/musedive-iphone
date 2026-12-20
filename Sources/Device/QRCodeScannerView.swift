@@ -38,7 +38,7 @@ struct QRCodeScannerSheet: View {
                     .ignoresSafeArea()
                     VStack {
                         Spacer()
-                        Text("Point the camera at the QR code shown in MuseDive Pair on your Mac.")
+                        Text("Point the camera at the QR code shown in Muse Pair on your Mac.")
                             .font(.footnote)
                             .foregroundStyle(.white)
                             .padding(.horizontal, 16)

@@ -81,12 +81,12 @@
         }
       }
     },
-    "1. Send the MuseDive Pair link to your Mac via AirDrop and open it.\n2. Pair MG-mac in the iPhone Muse app and tap “Use current connection” (no Wi-Fi password needed).\n3. Scan the QR code shown on your Mac.": {
+    "1. Send the Muse Pair link to your Mac via AirDrop, open Muse Pair, and choose the MuseDive tab.\n2. Pair MG-mac in the iPhone Muse app and tap “Use current connection” (no Wi-Fi password needed).\n3. Scan the QR code shown on your Mac.": {
       "localizations": {
         "ja": {
           "stringUnit": {
             "state": "translated",
-            "value": "1. 下のボタンからAirDrop等でMacへダウンロードリンクを送り、MuseDive Pairを開きます。\n2. iPhoneの公式Museアプリで「MG-mac」を選び、Wi-Fi画面で「Use current connection」をタップします（パスワード不要）。\n3. Mac画面に出たQRコードを下のボタンから読み取ります。"
+            "value": "1. 下のボタンからAirDrop等でMacへダウンロードリンクを送り、Muse Pairを開いて「MuseDive」タブを選びます。\n2. iPhoneの公式Museアプリで「MG-mac」を選び、Wi-Fi画面で「Use current connection」をタップします（パスワード不要）。\n3. Mac画面に出たQRコードを下のボタンから読み取ります。"
           }
         }
       }
@@ -2301,12 +2301,12 @@
         }
       }
     },
-    "Point the camera at the QR code shown in MuseDive Pair on your Mac.": {
+    "Point the camera at the QR code shown in Muse Pair on your Mac.": {
       "localizations": {
         "ja": {
           "stringUnit": {
             "state": "translated",
-            "value": "MacのMuseDive Pairに表示されたQRコードをカメラに映してください。"
+            "value": "MacのMuse Pairに表示されたQRコードをカメラに映してください。"
           }
         }
       }

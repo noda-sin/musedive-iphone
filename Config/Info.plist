@@ -36,7 +36,7 @@
 	<key>NSBluetoothAlwaysUsageDescription</key>
 	<string>MuseDive moves this iPhone's pointer and types through the connected ESP32 board.</string>
 	<key>NSCameraUsageDescription</key>
-	<string>MuseDive scans the pairing QR code shown by MuseDive Pair on your Mac.</string>
+	<string>MuseDive scans the pairing QR code shown by Muse Pair on your Mac.</string>
 	<key>NSMicrophoneUsageDescription</key>
 	<string>What you say goes to your connected Muse as an instruction. Your voice is not saved on this iPhone.</string>
 	<key>NSScreenCaptureUsageDescription</key>

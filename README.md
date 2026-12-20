@@ -66,7 +66,7 @@ The project has tested Settings, Notes, the App Store, Japanese text and emoji i
 
 | Where it stops | What to check |
 | --- | --- |
-| The Muse app cannot find `MG-mac` | Keep the pairing helper running on the Mac. Enable **Allow community devices** in the Muse app. If the connection drops immediately, try adding the Mac from Muse on another phone. |
+| The Muse app cannot find `MuseGadgetXXXXXX` or says "Could not connect" | Keep the pairing helper running on the Mac and enable **Allow community devices** in the Muse app. If the device doesn't appear, retry with `--advertisement name-and-service`. If a same-Apple-ID iPhone fails with "Could not connect" (iCloud `CloudPaired` Bluetooth key desync), try: (1) toggle Bluetooth off/on on Mac & iPhone or restart Mac, (2) run `muse-pair` from a Guest / non-iCloud Mac user, or (3) pair from Muse on another phone (Android / different Apple ID). |
 | MuseDive is waiting for the board | Check the board’s power and Bluetooth connection to the iPhone. Pairing the board and linking your Muse account are separate steps. |
 | Muse reports “iPhone not ready” | Return to MuseDive, tap **Prepare and wait**, and choose **Share Entire Screen**. Wait for the ready message before retrying. |
 | The pointer works but voice does not | Finish any ongoing Muse call before running the in-app call check. The check can disconnect a call on another device. If it returns HTTP 404, see [SDK issue #310](https://github.com/facebookincubator/muse-gadget-sdk/issues/310). |

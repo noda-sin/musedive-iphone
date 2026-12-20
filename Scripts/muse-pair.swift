@@ -30,6 +30,7 @@ final class MuseBLEPairer: NSObject, CBPeripheralManagerDelegate {
     private var txQueue = [Data]()
     private var lastTXValue = Data()
     private var completed = false
+    private var didEverSubscribe = false
 
     init(sdkToken: String, outPath: String, advertisementMode: String = "name-only") {
         self.sdkToken = sdkToken
@@ -111,9 +112,23 @@ final class MuseBLEPairer: NSObject, CBPeripheralManagerDelegate {
         print("READY name=\(localName) node_id=\(session.nodeId)")
         print("In the iPhone Muse app: Settings > Devices > Developer mode > Allow community devices -> Add Device -> select \(localName)")
         fflush(stdout)
+        DispatchQueue.main.asyncAfter(deadline: .now() + 20) { [weak self] in
+            guard let self, !self.didEverSubscribe, !self.completed else { return }
+            print("""
+            HINT: Still waiting for the Muse app to subscribe.
+            If your iPhone shows "Could not connect" on the same Apple ID as this Mac (iCloud CloudPaired Bluetooth key desync):
+              1) Toggle Bluetooth off/on on Mac & iPhone (or restart Mac) and retry
+              2) Run this helper from a Mac Guest / non-iCloud user account (no extra hardware needed)
+              3) Or add \(self.localName) from the Muse app on an Android phone / another Apple ID device
+            If \(self.localName) did not appear in the scan list at all, retry with: --advertisement name-and-service
+            （同じApple IDのMac⇔iPhoneで「Could not connect」になる場合は、iCloudのBluetooth鍵ズレの可能性があります：①Bluetoothオンオフ／Mac再起動 ②iCloud未サインインのMac別ユーザーで実行 ③別端末のMuseアプリから追加）
+            """)
+            fflush(stdout)
+        }
     }
 
     func peripheralManager(_ peripheral: CBPeripheralManager, central: CBCentral, didSubscribeTo characteristic: CBCharacteristic) {
+        didEverSubscribe = true
         subscribedCentral = central
         print("BLE central subscribed (maxUpdateValueLength=\(central.maximumUpdateValueLength))")
         fflush(stdout)

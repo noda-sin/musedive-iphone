@@ -115,7 +115,7 @@ bash Scripts/muse-pair.sh --token-file /path/to/sdk-token --out Config/muse-pair
 bash Scripts/device.sh muse-stage Config/muse-pairing.json
 ```
 
-> **注意（macOS と同一 iCloud の iPhone 間の BLE 干渉）：** iPhone と Mac 間に Apple の隠し CloudPaired 鍵が残っている場合、iPhone の Muse アプリからの BLE 接続が 0.7 秒で切れることがあります。別端末（Android 等）の Muse アプリから `MG-mac` を追加するとそのまま通ります。
+> **注意（macOSと同一iCloudのiPhone間で「Could not connect」になる場合）：** MacとiPhoneのiCloud経由Bluetooth暗号鍵（`CloudPaired`）が片側だけズレていると、接続直後（約0.7秒）で切断されることがあります。①Mac・iPhoneのBluetoothをオフ→オン（またはMac再起動）、②iCloud未サインインのMac別ユーザー／ゲストユーザーで実行、③別端末（Androidや別Apple IDのスマホ）のMuseアプリから`MuseGadgetXXXXXX`を追加、の順に試してください。一覧に出ない場合は`--advertisement name-and-service`もお試しください。
 
 「Muse とつなぐ」の「Muse の通話が使えるか確かめる」は、音声や画面を送らずにリアルタイム通話を一度だけ試します。ほかの端末で Muse と通話中だと、その通話は切れます。受付後は最長35秒待ち、通話が始まったらすぐに切ります。2026-12-16 時点では、コミュニティ製ガジェットからの通話は [Muse Gadget SDK の報告 #310](https://github.com/facebookincubator/muse-gadget-sdk/issues/310) で HTTP 404（`not_found`）となっています。
 

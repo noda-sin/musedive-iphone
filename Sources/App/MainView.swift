@@ -118,7 +118,7 @@ struct MainView: View {
         switch page {
         case .details: DetailsView(session: session, progress: watcher.progress, route: $route)
         case .setup:
-            SetupView(progress: watcher.progress, boardName: link.boardName, selfSetup: selfSetup,
+            SetupView(muse: muse, progress: watcher.progress, boardName: link.boardName, selfSetup: selfSetup,
                       status: selfSetup.running ? phaseText : "", busy: session.busy && !selfSetup.running,
                       problem: session.noteIsProblem ? session.note : nil,
                       actions: .init(openMuseLink: { route.append(.museLink) }, requestPermissions: watcher.requestPermissions,

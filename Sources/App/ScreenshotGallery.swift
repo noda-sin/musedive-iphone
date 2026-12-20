@@ -34,7 +34,7 @@ struct ScreenshotGallery: View {
     @ViewBuilder private var page: some View {
         switch name {
         case "setup":
-            SetupView(progress: progress, selfSetup: session.selfSetup, actions: .init(openMuseLink: {}, requestPermissions: {}, openAppSettings: {}))
+            SetupView(muse: session.muse, progress: progress, selfSetup: session.selfSetup, actions: .init(openMuseLink: {}, requestPermissions: {}, openAppSettings: {}))
         case "details": DetailsView(session: session, progress: progress, route: .constant([]))
         case "muse": MuseLinkView(muse: session.muse, busy: false)
         case "bridge": BridgeView(bridge: session.bridge, busy: false)

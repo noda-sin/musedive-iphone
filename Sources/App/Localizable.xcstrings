@@ -251,6 +251,16 @@
         }
       }
     },
+    "Already have pairing JSON? Paste it directly.": {
+      "localizations": {
+        "ja": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "すでにペアリングJSONを持っている場合はそのまま貼り付けます。"
+          }
+        }
+      }
+    },
     "Already set ✓": {
       "localizations": {
         "ja": {
@@ -337,6 +347,16 @@
           "stringUnit": {
             "state": "translated",
             "value": "ひとつ前へ"
+          }
+        }
+      }
+    },
+    "Because an iPhone cannot pair with itself over Bluetooth, choose how to run the one-time 1-minute pairing, then tap Next.": {
+      "localizations": {
+        "ja": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "iPhone1台同士ではBluetooth接続できないため、初回1分間のペアリング方法を選んで「次へ」を押してください。"
           }
         }
       }
@@ -1831,6 +1851,16 @@
         }
       }
     },
+    "Muse is already connected (%@). Tap Next to continue.": {
+      "localizations": {
+        "ja": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Museはすでに連携済みです（%@）。「次へ」を押して進んでください。"
+          }
+        }
+      }
+    },
     "Muse is not connected yet": {
       "localizations": {
         "ja": {
@@ -2297,6 +2327,16 @@
           "stringUnit": {
             "state": "translated",
             "value": "MacでMuse Pairを開く"
+          }
+        }
+      }
+    },
+    "Open Muse Pair on your Mac, pair once, and scan the QR code.": {
+      "localizations": {
+        "ja": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "MacでMuse Pairを開いて1回ペアリングし、QRコードを読み取ります。"
           }
         }
       }

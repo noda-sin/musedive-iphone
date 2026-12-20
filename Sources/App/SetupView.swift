@@ -8,6 +8,7 @@ struct SetupActions {
     var openClickTest: () -> Void = {}
     var setUpRest: () -> Void = {}
     var stop: () -> Void = {}
+    var finish: () -> Void = {}
 }
 
 /// Step-by-step onboarding wizard (with an optional full-checklist view).
@@ -168,6 +169,7 @@ struct SetupView: View {
 
                 if isLast {
                     Button {
+                        actions.finish()
                         dismiss()
                     } label: {
                         Text("Start")

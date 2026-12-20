@@ -124,8 +124,8 @@ struct MainView: View {
                       actions: .init(openMuseLink: { route.append(.museLink) }, requestPermissions: watcher.requestPermissions,
                                      openAppSettings: SetupWatcher.openSettings, findBoard: { link.find() },
                                      openClickTest: { route.append(.clickTest) },
-                                     setUpRest: { session.setUpByItself() }, stop: { session.stop() }))
-                .onAppear { seen = true }
+                                     setUpRest: { session.setUpByItself() }, stop: { session.stop() },
+                                     finish: { seen = true }))
         case .clickTest: ClickTestView(session: session)
         case .museLink: MuseLinkView(muse: muse, busy: active)
         case .bridge: BridgeView(bridge: session.bridge, busy: active)

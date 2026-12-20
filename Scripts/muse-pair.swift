@@ -28,11 +28,22 @@ final class MuseBLEPairer: NSObject, CBPeripheralManagerDelegate {
     private let sdkToken: String
     private var plaintextBlocked = false
     private var txQueue = [Data]()
+    private var txTimerScheduled = false
     private var lastTXValue = Data()
     private var completed = false
     private var didEverSubscribe = false
+    private var connectionGeneration: UInt64 = 0
+    private var activeVerifyTask: URLSessionDataTask?
+    private let startedAt = Date()
+    private let chunkStaggerSeconds: TimeInterval = 0.05
 
-    init(sdkToken: String, outPath: String, advertisementMode: String = "name-only") {
+    private func logEvent(_ msg: String) {
+        let ms = Int(Date().timeIntervalSince(startedAt) * 1000)
+        print("[\(ms)ms] \(msg)")
+        fflush(stdout)
+    }
+
+    init(sdkToken: String, outPath: String, advertisementMode: String = "name-only", pairingPolicy: String = MusePairingSession.policyApp) {
         self.sdkToken = sdkToken
         self.outPath = outPath
         self.advertisementMode = advertisementMode
@@ -50,8 +61,9 @@ final class MuseBLEPairer: NSObject, CBPeripheralManagerDelegate {
             nodeId: nodeId,
             deviceId: deviceId,
             mac: mac,
-            firmwareVersion: "0.2.0",
-            sdkToken: sdkToken
+            firmwareVersion: "1.0.0",
+            sdkToken: sdkToken,
+            pairingPolicy: pairingPolicy
         )
         super.init()
         manager = CBPeripheralManager(
@@ -111,6 +123,8 @@ final class MuseBLEPairer: NSObject, CBPeripheralManagerDelegate {
         }
         print("READY name=\(localName) node_id=\(session.nodeId)")
         print("In the iPhone Muse app: Settings > Devices > Developer mode > Allow community devices -> Add Device -> select \(localName)")
+        print("When prompted to choose Wi-Fi, tap \"Use current connection\" (no Wi-Fi password needed).")
+        print("（Wi-Fi選択画面が出たら「Use current connection」をそのままタップしてください・パスワード不要）")
         fflush(stdout)
         DispatchQueue.main.asyncAfter(deadline: .now() + 20) { [weak self] in
             guard let self, !self.didEverSubscribe, !self.completed else { return }
@@ -128,28 +142,46 @@ final class MuseBLEPairer: NSObject, CBPeripheralManagerDelegate {
     }
 
     func peripheralManager(_ peripheral: CBPeripheralManager, central: CBCentral, didSubscribeTo characteristic: CBCharacteristic) {
+        if let existing = subscribedCentral, existing.identifier != central.identifier {
+            logEvent("Rejected second central subscription")
+            return
+        }
         didEverSubscribe = true
         subscribedCentral = central
-        print("BLE central subscribed (maxUpdateValueLength=\(central.maximumUpdateValueLength))")
-        fflush(stdout)
+        connectionGeneration &+= 1
+        logEvent("BLE central subscribed (gen=\(connectionGeneration) maxUpdateValueLength=\(central.maximumUpdateValueLength))")
+        drainTX()
     }
 
     func peripheralManager(_ peripheral: CBPeripheralManager, central: CBCentral, didUnsubscribeFrom characteristic: CBCharacteristic) {
         if subscribedCentral?.identifier == central.identifier {
+            let gen = connectionGeneration
+            connectionGeneration &+= 1
             subscribedCentral = nil
+            txQueue.removeAll()
+            txTimerScheduled = false
+            lastTXValue = Data()
+            activeVerifyTask?.cancel()
+            activeVerifyTask = nil
             if !completed {
                 assembler.reset()
                 plaintextBlocked = false
                 session.reset()
-                print("BLE central disconnected before completion; still advertising...")
-                fflush(stdout)
+                logEvent("BLE central disconnected before completion (gen=\(gen)); still advertising...")
             }
         }
     }
 
     func peripheralManager(_ peripheral: CBPeripheralManager, didReceiveRead request: CBATTRequest) {
-        print("BLE central read TX offset=\(request.offset)")
-        fflush(stdout)
+        guard request.characteristic.uuid == txUUID else {
+            peripheral.respond(to: request, withResult: .readNotPermitted)
+            return
+        }
+        if let sub = subscribedCentral, request.central.identifier != sub.identifier {
+            peripheral.respond(to: request, withResult: .insufficientAuthorization)
+            return
+        }
+        logEvent("BLE central read TX offset=\(request.offset)")
         if request.offset > lastTXValue.count {
             peripheral.respond(to: request, withResult: .invalidOffset)
             return
@@ -160,10 +192,15 @@ final class MuseBLEPairer: NSObject, CBPeripheralManagerDelegate {
 
     func peripheralManager(_ peripheral: CBPeripheralManager, didReceiveWrite requests: [CBATTRequest]) {
         guard !requests.isEmpty else { return }
+        guard let sub = subscribedCentral else {
+            logEvent("Rejected write before subscribe")
+            peripheral.respond(to: requests[0], withResult: .insufficientAuthorization)
+            return
+        }
         var writes: [Data] = []
         for req in requests {
             let value = req.value ?? Data()
-            if let sub = subscribedCentral, req.central.identifier != sub.identifier {
+            if req.central.identifier != sub.identifier || req.characteristic.uuid != rxUUID {
                 peripheral.respond(to: requests[0], withResult: .writeNotPermitted)
                 return
             } else if req.offset == 0 {
@@ -176,14 +213,20 @@ final class MuseBLEPairer: NSObject, CBPeripheralManagerDelegate {
             }
         }
         peripheral.respond(to: requests[0], withResult: .success)
+        let gen = connectionGeneration
         for value in writes {
+            logEvent("RX write bytes=\(value.count)")
             if let message = assembler.feed(value) {
-                handleMessage(message, decrypted: false)
+                DispatchQueue.main.asyncAfter(deadline: .now() + 0.02) { [weak self] in
+                    guard let self, self.connectionGeneration == gen else { return }
+                    self.handleMessage(message, decrypted: false)
+                }
             }
         }
     }
 
     func peripheralManagerIsReady(toUpdateSubscribers peripheral: CBPeripheralManager) {
+        logEvent("BLE peripheralManagerIsReady")
         drainTX()
     }
 
@@ -229,7 +272,16 @@ final class MuseBLEPairer: NSObject, CBPeripheralManagerDelegate {
             if session.handleClientFinished(obj) {
                 print("Pairing confirmed by Muse app!")
                 fflush(stdout)
-                sendStatus("pairing_confirmed")
+                if session.pairingPolicy == MusePairingSession.policyButton {
+                    sendStatus("pairing_confirm_required")
+                    let gen = connectionGeneration
+                    DispatchQueue.main.asyncAfter(deadline: .now() + 0.25) { [weak self] in
+                        guard let self, self.connectionGeneration == gen else { return }
+                        self.sendStatus("pairing_confirmed")
+                    }
+                } else {
+                    sendStatus("pairing_confirmed")
+                }
             } else {
                 sendStatus("error_pairing_decrypt")
             }
@@ -264,6 +316,10 @@ final class MuseBLEPairer: NSObject, CBPeripheralManagerDelegate {
             sendStatus("error_invalid_host")
             return
         }
+        guard activeVerifyTask == nil else {
+            sendStatus("error_operation_in_progress")
+            return
+        }
         guard session.markProvisioning() else {
             sendStatus("error_pairing_confirm_required")
             return
@@ -295,16 +351,21 @@ final class MuseBLEPairer: NSObject, CBPeripheralManagerDelegate {
         req.setValue("1.0.0", forHTTPHeaderField: "X-API-Version")
         req.setValue("advpilot-ios/0.2.0", forHTTPHeaderField: "User-Agent")
 
-        URLSession.shared.dataTask(with: req) { [weak self] data, resp, err in
+        let gen = connectionGeneration
+        activeVerifyTask?.cancel()
+        let task = URLSession.shared.dataTask(with: req) { [weak self] data, resp, err in
             DispatchQueue.main.async {
-                guard let self else { return }
+                guard let self, self.connectionGeneration == gen, self.session.currentState == .provisioning else { return }
+                self.activeVerifyTask = nil
                 let code = (resp as? HTTPURLResponse)?.statusCode ?? 0
                 if let err {
                     fputs("VM verify failed: \(err.localizedDescription)\n", stderr)
                     self.sendStatus("error_auth_failed")
                     return
                 }
-                guard code == 200, data != nil else {
+                guard code == 200, let data,
+                      let json = try? JSONSerialization.jsonObject(with: data) as? [String: Any],
+                      json["vm_list"] is [Any] else {
                     fputs("VM verify rejected: HTTP \(code)\n", stderr)
                     self.sendStatus("error_auth_failed")
                     return
@@ -313,7 +374,11 @@ final class MuseBLEPairer: NSObject, CBPeripheralManagerDelegate {
                     let encoded = try JSONEncoder().encode(record)
                     let outURL = URL(fileURLWithPath: self.outPath)
                     try FileManager.default.createDirectory(at: outURL.deletingLastPathComponent(), withIntermediateDirectories: true)
-                    FileManager.default.createFile(atPath: outURL.path, contents: encoded, attributes: [.posixPermissions: 0o600])
+                    guard FileManager.default.createFile(atPath: outURL.path, contents: encoded, attributes: [.posixPermissions: 0o600]) else {
+                        fputs("Failed to create pairing file at \(outURL.path)\n", stderr)
+                        self.sendStatus("error_storage")
+                        return
+                    }
                     self.completed = true
                     self.sendStatus("auth_ok")
                     print("PAIRED_OK saved=\(outURL.path) node_id=\(record.node_id)")
@@ -327,35 +392,47 @@ final class MuseBLEPairer: NSObject, CBPeripheralManagerDelegate {
                     self.sendStatus("error_storage")
                 }
             }
-        }.resume()
+        }
+        activeVerifyTask = task
+        task.resume()
     }
 
     // MARK: - TX helpers
 
     private func sendJSON(_ obj: [String: Any]) {
-        guard let data = try? JSONSerialization.data(withJSONObject: obj, options: [.sortedKeys]) else { return }
+        guard let data = try? JSONSerialization.data(withJSONObject: obj, options: [.sortedKeys, .withoutEscapingSlashes]) else { return }
         enqueueChunked(data)
     }
 
     private func sendEncryptedJSON(_ obj: [String: Any]) {
-        guard let data = try? JSONSerialization.data(withJSONObject: obj, options: [.sortedKeys]),
+        guard let data = try? JSONSerialization.data(withJSONObject: obj, options: [.sortedKeys, .withoutEscapingSlashes]),
               let text = String(data: data, encoding: .utf8),
               let env = session.encryptJSON(text) else { return }
         sendJSON(env)
     }
 
+    private static let plaintextStatuses: Set<String> = [
+        "error_encryption_required",
+        "error_pairing_invalid_hello",
+        "error_pairing_unavailable",
+        "error_pairing_decrypt",
+    ]
+
     private func sendStatus(_ status: String) {
         if let env = session.encryptStatus(status) {
             sendJSON(env)
-        } else {
+        } else if !plaintextBlocked, Self.plaintextStatuses.contains(status) {
             enqueueRaw([Data(status.utf8)])
+        } else {
+            logEvent("TX status suppressed: \(status)")
         }
     }
 
     private func enqueueChunked(_ data: Data) {
-        let maxPayload = subscribedCentral?.maximumUpdateValueLength ?? 158
-        let mtu = max(23, min(maxPayload + 3, 185))
+        let maxPayload = subscribedCentral?.maximumUpdateValueLength ?? 157
+        let mtu = max(23, min(maxPayload, 160) + 3)
         guard let chunks = try? MuseBLEFraming.encodeChunks(data, mtu: mtu) else { return }
+        logEvent("TX \(data.count)B -> \(chunks.count) chunk(s) (mtu=\(mtu))")
         enqueueRaw(chunks)
     }
 
@@ -365,15 +442,22 @@ final class MuseBLEPairer: NSObject, CBPeripheralManagerDelegate {
     }
 
     private func drainTX() {
-        while !txQueue.isEmpty {
-            let next = txQueue[0]
-            lastTXValue = next
-            let targets = subscribedCentral.map { [$0] }
-            if manager.updateValue(next, for: txChar, onSubscribedCentrals: targets) {
-                txQueue.removeFirst()
-            } else {
-                break
+        guard !txTimerScheduled, !txQueue.isEmpty, let central = subscribedCentral else { return }
+        let next = txQueue[0]
+        lastTXValue = next
+        if manager.updateValue(next, for: txChar, onSubscribedCentrals: [central]) {
+            txQueue.removeFirst()
+            let idx = next.count >= 3 && next[0] == 0xFE ? "\(next[1])/\(next[2])" : "raw"
+            logEvent("TX sent \(next.count)B (chunk=\(idx) remaining=\(txQueue.count))")
+            let gen = connectionGeneration
+            txTimerScheduled = true
+            DispatchQueue.main.asyncAfter(deadline: .now() + chunkStaggerSeconds) { [weak self] in
+                guard let self, self.connectionGeneration == gen else { return }
+                self.txTimerScheduled = false
+                self.drainTX()
             }
+        } else {
+            logEvent("TX backpressure (remaining=\(txQueue.count))")
         }
     }
 }
@@ -386,6 +470,7 @@ enum MusePairCLI {
         var tokenFile = ""
         var outPath = "Config/muse-pairing.json"
         var advertisementMode = "name-only"
+        var pairingPolicy = MusePairingSession.policyApp
         var timeoutSeconds: Double = 600
         var args = Array(CommandLine.arguments.dropFirst())
         while !args.isEmpty {
@@ -397,6 +482,8 @@ enum MusePairCLI {
                 if !args.isEmpty { outPath = args.removeFirst() }
             case "--advertisement":
                 if !args.isEmpty { advertisementMode = args.removeFirst() }
+            case "--policy":
+                if !args.isEmpty { pairingPolicy = args.removeFirst() }
             case "--timeout":
                 if !args.isEmpty, let v = Double(args.removeFirst()) { timeoutSeconds = v }
             default:
@@ -422,7 +509,7 @@ enum MusePairCLI {
 
         let app = NSApplication.shared
         app.setActivationPolicy(.accessory)
-        let pairer = MuseBLEPairer(sdkToken: token, outPath: outPath, advertisementMode: advertisementMode)
+        let pairer = MuseBLEPairer(sdkToken: token, outPath: outPath, advertisementMode: advertisementMode, pairingPolicy: pairingPolicy)
         withExtendedLifetime(pairer) {
             DispatchQueue.main.asyncAfter(deadline: .now() + timeoutSeconds) {
                 fputs("Pairing timed out after \(Int(timeoutSeconds))s\n", stderr)

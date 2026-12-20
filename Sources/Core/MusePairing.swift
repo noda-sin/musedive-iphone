@@ -249,6 +249,7 @@ final class MusePairingSession {
     let mac: String
     let firmwareVersion: String
     let sdkToken: String?
+    let pairingPolicy: String
 
     private var state = State.idle
     private var rxKey: SymmetricKey?
@@ -258,12 +259,14 @@ final class MusePairingSession {
     private var txCounter: UInt64 = 0
     private var generation = 0
 
-    init(nodeId: String, deviceId: String, mac: String, firmwareVersion: String, sdkToken: String?) {
+    init(nodeId: String, deviceId: String, mac: String, firmwareVersion: String, sdkToken: String?,
+         pairingPolicy: String = MusePairingSession.policyApp) {
         self.nodeId = nodeId
         self.deviceId = deviceId
         self.mac = mac
         self.firmwareVersion = firmwareVersion.isEmpty ? "unknown" : firmwareVersion
         self.sdkToken = sdkToken
+        self.pairingPolicy = pairingPolicy
     }
 
     var currentState: State { state }
@@ -282,13 +285,14 @@ final class MusePairingSession {
             "type": "device_info",
             "node_id": nodeId,
             "version": firmwareVersion,
+            "firmware_version": firmwareVersion,
             "device_id": deviceId,
             "mac": mac,
             "model": Self.model,
             "pairing_protocol": Self.version,
             "pairing_auth": Self.authCommunity,
             "pairing_auth_epoch": 0,
-            "pairing_policy": Self.policyApp,
+            "pairing_policy": pairingPolicy,
             "build_sha": "",
             "network_ready": networkReady,
         ]
@@ -378,7 +382,7 @@ final class MusePairingSession {
         let validVer = verNum != nil && CFGetTypeID(verNum!) != CFBooleanGetTypeID() && verNum!.intValue == Self.version
         guard validVer,
               (message["pairing_auth"] as? String) == Self.authCommunity,
-              (message["pairing_policy"] as? String) == Self.policyApp else {
+              (message["pairing_policy"] as? String) == pairingPolicy else {
             throw MusePairingError.status("error_pairing_invalid_hello")
         }
         reset()
@@ -401,7 +405,7 @@ final class MusePairingSession {
         let devPubData = devicePrivateKey.publicKey.x963Representation
         let devNonceData = deviceNonce ?? Self.randomBytes(16)
         let transcript = Self.buildTranscript(
-            community: true, authEpoch: 0, policy: Self.policyApp,
+            community: true, authEpoch: 0, policy: pairingPolicy,
             deviceId: deviceId, nodeId: nodeId, mac: mac, firmwareVersion: firmwareVersion,
             mobilePub: MuseBase64URL.encode(mobilePubData),
             devicePub: MuseBase64URL.encode(devPubData),
@@ -421,7 +425,7 @@ final class MusePairingSession {
         sessionIdB64 = MuseBase64URL.encode(keys.sessionId)
         rxCounter = 0; txCounter = 0
         state = .waitClientFinished
-        return [
+        var reply: [String: Any] = [
             "type": "pairing_ready",
             "version": Self.version,
             "device_id": deviceId,
@@ -431,12 +435,16 @@ final class MusePairingSession {
             "firmware_version": firmwareVersion,
             "pairing_auth": Self.authCommunity,
             "pairing_auth_epoch": 0,
-            "pairing_policy": Self.policyApp,
+            "pairing_policy": pairingPolicy,
             "device_pub": MuseBase64URL.encode(devPubData),
             "device_nonce": MuseBase64URL.encode(devNonceData),
             "transcript_hash": MuseBase64URL.encode(transcriptHash),
             "session_id": sessionIdB64,
         ]
+        if pairingPolicy == Self.policyButton {
+            reply["confirm_timeout_seconds"] = 60
+        }
+        return reply
     }
 
     func decrypt(_ envelope: [String: Any]) throws -> String {

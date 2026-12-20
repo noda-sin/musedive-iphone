@@ -16,12 +16,14 @@ struct SetupActions {
 /// While MuseDive sets the phone up by itself, only the run's progress shows:
 /// the pilot clicks MuseDive's link to Shortcuts on it, which must be the only one on screen.
 struct SetupView: View {
-    private enum PairMethod { case mac, secondPhone, json }
+    private enum PairMethod { case mac, windows, secondPhone, json }
 
     private enum Page: Hashable {
         case museMethod
         case macShareApp
         case macScanQR
+        case windowsShareApp
+        case windowsScanQR
         case secondPhoneBLE
         case pasteJSON
         case board
@@ -70,6 +72,8 @@ struct SetupView: View {
         switch pairMethod {
         case .mac:
             list += [.macShareApp, .macScanQR]
+        case .windows:
+            list += [.windowsShareApp, .windowsScanQR]
         case .secondPhone:
             list += [.secondPhoneBLE]
         case .json:
@@ -159,7 +163,7 @@ struct SetupView: View {
 
     private func isMusePage(_ page: Page) -> Bool {
         switch page {
-        case .museMethod, .macShareApp, .macScanQR, .secondPhoneBLE, .pasteJSON:
+        case .museMethod, .macShareApp, .macScanQR, .windowsShareApp, .windowsScanQR, .secondPhoneBLE, .pasteJSON:
             return true
         case .board, .assistiveTouch, .permissions, .roundButton, .keyboard:
             return false
@@ -280,7 +284,7 @@ struct SetupView: View {
                             currentIndex += 1
                         }
                     } label: {
-                        let highlight = pageReady || page == .museMethod || page == .macShareApp
+                        let highlight = pageReady || page == .museMethod || page == .macShareApp || page == .windowsShareApp
                         Text(nextButtonLabel(for: page, ready: pageReady))
                             .font(.headline)
                             .frame(minWidth: 132)
@@ -304,7 +308,7 @@ struct SetupView: View {
 
     private func isPageDone(_ page: Page) -> Bool {
         switch page {
-        case .museMethod, .macShareApp, .macScanQR, .secondPhoneBLE, .pasteJSON:
+        case .museMethod, .macShareApp, .macScanQR, .windowsShareApp, .windowsScanQR, .secondPhoneBLE, .pasteJSON:
             return progress.musePaired
         case .board: return progress.done(.board)
         case .assistiveTouch: return progress.done(.assistiveTouch)
@@ -317,7 +321,7 @@ struct SetupView: View {
     private func nextButtonLabel(for page: Page, ready: Bool) -> LocalizedStringKey {
         if ready { return "Next" }
         switch page {
-        case .museMethod, .macShareApp:
+        case .museMethod, .macShareApp, .windowsShareApp:
             return "Next"
         default:
             return "Skip for now"
@@ -329,6 +333,8 @@ struct SetupView: View {
         case .museMethod: "Connect Muse"
         case .macShareApp: "Pair with Muse Pair on your Mac"
         case .macScanQR: "Scan the QR code on your Mac"
+        case .windowsShareApp: "Pair with Muse Pair on Windows"
+        case .windowsScanQR: "Scan the QR code on Windows"
         case .secondPhoneBLE: "Pair with a second phone"
         case .pasteJSON: "Paste pairing JSON"
         case .board: "Connect the board"
@@ -360,9 +366,16 @@ struct SetupView: View {
                 ) { pairMethod = .mac }
 
                 methodCard(
+                    selected: pairMethod == .windows,
+                    icon: "desktopcomputer",
+                    title: "With Windows",
+                    subtitle: "Open Muse Pair on Windows, pair once, and scan the QR code."
+                ) { pairMethod = .windows }
+
+                methodCard(
                     selected: pairMethod == .secondPhone,
                     icon: "iphone.gen3",
-                    title: "With a second phone (No Mac)",
+                    title: "With a second phone (No PC)",
                     subtitle: "Use another iPhone or Android with the official Muse app installed."
                 ) { pairMethod = .secondPhone }
 
@@ -406,6 +419,57 @@ struct SetupView: View {
             .buttonStyle(InstrumentKey())
 
         case .macScanQR:
+            Text("Point this iPhone's camera at the QR code shown in Muse Pair. MuseDive will link automatically.")
+                .font(.subheadline)
+                .foregroundStyle(Theme.ink2)
+
+            Button {
+                showQRScanner = true
+            } label: {
+                Label("Open Camera & Scan QR", systemImage: "qrcode.viewfinder")
+                    .font(.headline)
+                    .frame(maxWidth: .infinity)
+                    .padding(.vertical, 14)
+                    .foregroundStyle(.white)
+                    .background(Theme.hero, in: RoundedRectangle(cornerRadius: 14))
+            }
+
+            if let importProblem {
+                Text(importProblem).font(.caption).foregroundStyle(Theme.stop)
+            }
+
+        case .windowsShareApp:
+            Text("Send the link below to your Windows PC (via Mail or LINE) or open it directly on Windows. Unzip and open Muse Pair, follow the steps until the QR code appears, then tap Next.")
+                .font(.subheadline)
+                .foregroundStyle(Theme.ink2)
+
+            Text(verbatim: "museearth.ai/download/muse-pair-windows")
+                .font(Theme.Typography.raw)
+                .padding(12)
+                .frame(maxWidth: .infinity, alignment: .leading)
+                .background(Theme.surface, in: RoundedRectangle(cornerRadius: 10))
+                .textSelection(.enabled)
+
+            ShareLink(item: MuseLinkView.windowsPairDownloadURL) {
+                Label("Share Windows app link…", systemImage: "square.and.arrow.up")
+                    .font(.headline)
+                    .frame(maxWidth: .infinity)
+                    .padding(.vertical, 14)
+                    .foregroundStyle(.white)
+                    .background(Theme.hero, in: RoundedRectangle(cornerRadius: 14))
+            }
+
+            Button {
+                UIPasteboard.general.string = MuseLinkView.windowsPairDownloadURL.absoluteString
+                copiedLink = true
+                DispatchQueue.main.asyncAfter(deadline: .now() + 2.0) { copiedLink = false }
+            } label: {
+                Text(copiedLink ? "Copied link" : "Copy link instead")
+                    .frame(maxWidth: .infinity)
+            }
+            .buttonStyle(InstrumentKey())
+
+        case .windowsScanQR:
             Text("Point this iPhone's camera at the QR code shown in Muse Pair. MuseDive will link automatically.")
                 .font(.subheadline)
                 .foregroundStyle(Theme.ink2)

@@ -361,6 +361,16 @@
         }
       }
     },
+    "Because an iPhone cannot pair with itself over Bluetooth, use a Mac, Windows PC, or a second phone for a one-time 1-minute setup.": {
+      "localizations": {
+        "ja": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "iPhone1台同士ではBluetooth接続できないため、初回だけMac・Windows・別スマホのいずれかを使って約1分でつなぎます。"
+          }
+        }
+      }
+    },
     "Because an iPhone cannot pair with itself over Bluetooth, use either your Mac or a second phone for a one-time 1-minute setup.": {
       "localizations": {
         "ja": {
@@ -2321,6 +2331,16 @@
         }
       }
     },
+    "Open Muse Pair on Windows, pair once, and scan the QR code.": {
+      "localizations": {
+        "ja": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "WindowsでMuse Pairを開いて1回ペアリングし、QRコードを読み取ります。"
+          }
+        }
+      }
+    },
     "Open Muse Pair on your Mac": {
       "localizations": {
         "ja": {
@@ -2491,6 +2511,16 @@
         }
       }
     },
+    "Pair with Muse Pair on Windows": {
+      "localizations": {
+        "ja": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "WindowsのMuse Pairでペアリングする"
+          }
+        }
+      }
+    },
     "Pair with Muse Pair on your Mac": {
       "localizations": {
         "ja": {
@@ -2616,7 +2646,7 @@
         "ja": {
           "stringUnit": {
             "state": "translated",
-            "value": "MacのMuse Pairに出たQRコードをカメラに映すだけで自動的に連携されます。"
+            "value": "Muse Pairに出たQRコードをカメラに映すだけで自動的に連携されます。"
           }
         }
       }
@@ -2881,6 +2911,16 @@
         }
       }
     },
+    "Scan the QR code on Windows": {
+      "localizations": {
+        "ja": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "WindowsのQRコードを読み取る"
+          }
+        }
+      }
+    },
     "Scan the QR code on your Mac": {
       "localizations": {
         "ja": {
@@ -3021,6 +3061,16 @@
         }
       }
     },
+    "Send the link below to your Windows PC (via Mail or LINE) or open it directly on Windows. Unzip and open Muse Pair, follow the steps until the QR code appears, then tap Next.": {
+      "localizations": {
+        "ja": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "下のリンクをWindowsへ送る（メール・LINE等）か、Windowsで直接開いてください。解凍してMuse Pairを開き、案内どおりに進めてQRコードが出たら「次へ」を押してください。"
+          }
+        }
+      }
+    },
     "Sending": {
       "localizations": {
         "ja": {
@@ -3097,6 +3147,16 @@
           "stringUnit": {
             "state": "translated",
             "value": "Macアプリのリンクを共有…"
+          }
+        }
+      }
+    },
+    "Share Windows app link…": {
+      "localizations": {
+        "ja": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Windowsアプリのリンクを共有…"
           }
         }
       }
@@ -4521,6 +4581,16 @@
         }
       }
     },
+    "With Windows": {
+      "localizations": {
+        "ja": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Windowsとつなぐ"
+          }
+        }
+      }
+    },
     "With a Mac (Recommended)": {
       "localizations": {
         "ja": {
@@ -4537,6 +4607,16 @@
           "stringUnit": {
             "state": "translated",
             "value": "別のスマホとつなぐ（Mac不要）"
+          }
+        }
+      }
+    },
+    "With a second phone (No PC)": {
+      "localizations": {
+        "ja": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "別のスマホとつなぐ（PC不要）"
           }
         }
       }

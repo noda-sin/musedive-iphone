@@ -10,12 +10,15 @@ extension MuseBridge {
 struct MuseLinkView: View {
     static var nameNotice: String { String(localized: "Muse sees this iPhone as “\(MuseBridge.displayName)”.") }
     static let macPairDownloadURL = URL(string: "https://museearth.ai/download/muse-pair")!
+    static let windowsPairDownloadURL = URL(string: "https://museearth.ai/download/muse-pair-windows")!
     static let sdkTokensURL = URL(string: "https://gadgets.muse.ai/settings/sdk-tokens")!
 
     private enum WizardStep: Equatable {
         case chooseMethod
         case macSendLink
         case macScanQR
+        case windowsSendLink
+        case windowsScanQR
         case secondPhoneBLE
         case pasteJSON
     }
@@ -78,8 +81,8 @@ struct MuseLinkView: View {
     private var wizardProgressIndex: Int {
         switch step {
         case .chooseMethod: return 0
-        case .macSendLink, .secondPhoneBLE, .pasteJSON: return 1
-        case .macScanQR: return 2
+        case .macSendLink, .windowsSendLink, .secondPhoneBLE, .pasteJSON: return 1
+        case .macScanQR, .windowsScanQR: return 2
         }
     }
 
@@ -109,6 +112,8 @@ struct MuseLinkView: View {
                     case .chooseMethod: chooseMethodPage
                     case .macSendLink: macSendLinkPage
                     case .macScanQR: macScanQRPage
+                    case .windowsSendLink: windowsSendLinkPage
+                    case .windowsScanQR: windowsScanQRPage
                     case .secondPhoneBLE: secondPhonePage
                     case .pasteJSON: pasteJSONPage
                     }
@@ -144,7 +149,7 @@ struct MuseLinkView: View {
 
     private var primaryNextLabel: LocalizedStringKey? {
         switch step {
-        case .macSendLink: return "I see the QR code"
+        case .macSendLink, .windowsSendLink: return "I see the QR code"
         default: return nil
         }
     }
@@ -153,11 +158,13 @@ struct MuseLinkView: View {
         problem = nil
         switch step {
         case .chooseMethod: break
-        case .macSendLink, .secondPhoneBLE, .pasteJSON:
+        case .macSendLink, .windowsSendLink, .secondPhoneBLE, .pasteJSON:
             peripheral.stop()
             step = .chooseMethod
         case .macScanQR:
             step = .macSendLink
+        case .windowsScanQR:
+            step = .windowsSendLink
         }
     }
 
@@ -165,6 +172,7 @@ struct MuseLinkView: View {
         problem = nil
         switch step {
         case .macSendLink: step = .macScanQR
+        case .windowsSendLink: step = .windowsScanQR
         default: break
         }
     }
@@ -173,7 +181,7 @@ struct MuseLinkView: View {
     @ViewBuilder private var chooseMethodPage: some View {
         Text("How would you like to pair?")
             .font(.title2.bold())
-        Text("Because an iPhone cannot pair with itself over Bluetooth, use either your Mac or a second phone for a one-time 1-minute setup.")
+        Text("Because an iPhone cannot pair with itself over Bluetooth, use a Mac, Windows PC, or a second phone for a one-time 1-minute setup.")
             .font(.subheadline)
             .foregroundStyle(Theme.ink2)
 
@@ -203,6 +211,31 @@ struct MuseLinkView: View {
         .buttonStyle(.plain)
 
         Button {
+            step = .windowsSendLink
+        } label: {
+            VStack(alignment: .leading, spacing: 6) {
+                HStack {
+                    Image(systemName: "desktopcomputer")
+                        .font(.title3)
+                        .foregroundStyle(Theme.hero)
+                    Text("With Windows")
+                        .font(.headline)
+                    Spacer()
+                    Image(systemName: "chevron.right")
+                        .foregroundStyle(Theme.ink2)
+                }
+                Text("Open Muse Pair on Windows, pair once, and scan the QR code.")
+                    .font(.footnote)
+                    .foregroundStyle(Theme.ink2)
+                    .multilineTextAlignment(.leading)
+            }
+            .padding(16)
+            .frame(maxWidth: .infinity, alignment: .leading)
+            .background(Theme.surface, in: RoundedRectangle(cornerRadius: 14))
+        }
+        .buttonStyle(.plain)
+
+        Button {
             step = .secondPhoneBLE
         } label: {
             VStack(alignment: .leading, spacing: 6) {
@@ -210,7 +243,7 @@ struct MuseLinkView: View {
                     Image(systemName: "iphone.gen3")
                         .font(.title3)
                         .foregroundStyle(Theme.listen)
-                    Text("With a second phone (No Mac)")
+                    Text("With a second phone (No PC)")
                         .font(.headline)
                     Spacer()
                     Image(systemName: "chevron.right")
@@ -273,6 +306,67 @@ struct MuseLinkView: View {
     // Page 3 (Mac): Scan QR
     @ViewBuilder private var macScanQRPage: some View {
         Text("Scan the QR code on your Mac")
+            .font(.title2.bold())
+        Text("Point this iPhone's camera at the QR code shown in Muse Pair. MuseDive will link automatically.")
+            .font(.subheadline)
+            .foregroundStyle(Theme.ink2)
+
+        Button {
+            showQRScanner = true
+        } label: {
+            Label("Open Camera & Scan QR", systemImage: "qrcode.viewfinder")
+                .font(.headline)
+                .frame(maxWidth: .infinity)
+                .padding(.vertical, 14)
+                .foregroundStyle(.white)
+                .background(Theme.hero, in: RoundedRectangle(cornerRadius: 14))
+        }
+
+        if let problem {
+            Text(problem)
+                .font(.caption)
+                .foregroundStyle(Theme.stop)
+        }
+    }
+
+    // Page 2 (Windows): Share link to Windows
+    @ViewBuilder private var windowsSendLinkPage: some View {
+        Text("Pair with Muse Pair on Windows")
+            .font(.title2.bold())
+        Text("Send the link below to your Windows PC (via Mail or LINE) or open it directly on Windows. Unzip and open Muse Pair, follow the steps until the QR code appears, then tap Next.")
+            .font(.subheadline)
+            .foregroundStyle(Theme.ink2)
+
+        Text(verbatim: "museearth.ai/download/muse-pair-windows")
+            .font(Theme.Typography.raw)
+            .padding(12)
+            .frame(maxWidth: .infinity, alignment: .leading)
+            .background(Theme.surface, in: RoundedRectangle(cornerRadius: 10))
+            .textSelection(.enabled)
+
+        ShareLink(item: Self.windowsPairDownloadURL) {
+            Label("Share Windows app link…", systemImage: "square.and.arrow.up")
+                .font(.headline)
+                .frame(maxWidth: .infinity)
+                .padding(.vertical, 14)
+                .foregroundStyle(.white)
+                .background(Theme.hero, in: RoundedRectangle(cornerRadius: 14))
+        }
+
+        Button {
+            UIPasteboard.general.string = Self.windowsPairDownloadURL.absoluteString
+            copiedLink = true
+            DispatchQueue.main.asyncAfter(deadline: .now() + 2.0) { copiedLink = false }
+        } label: {
+            Text(copiedLink ? "Copied link" : "Copy link instead")
+                .frame(maxWidth: .infinity)
+        }
+        .buttonStyle(InstrumentKey())
+    }
+
+    // Page 3 (Windows): Scan QR
+    @ViewBuilder private var windowsScanQRPage: some View {
+        Text("Scan the QR code on Windows")
             .font(.title2.bold())
         Text("Point this iPhone's camera at the QR code shown in Muse Pair. MuseDive will link automatically.")
             .font(.subheadline)

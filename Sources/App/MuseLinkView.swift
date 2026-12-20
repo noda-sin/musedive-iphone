@@ -9,6 +9,7 @@ extension MuseBridge {
 
 struct MuseLinkView: View {
     static var nameNotice: String { String(localized: "Muse sees this iPhone as “\(MuseBridge.displayName)”.") }
+    static let macPairDownloadURL = URL(string: "https://github.com/notef-neighbor/musedive-iphone/releases/latest")!
     @ObservedObject var muse: MuseBridge
     /// Waiting or at work: the link may be looked at but not undone or replaced until "止める".
     let busy: Bool
@@ -16,6 +17,8 @@ struct MuseLinkView: View {
     @State private var sdkToken = ""
     @State private var pairingJSON = ""
     @State private var problem: String?
+    @State private var copiedLink = false
+    @State private var showQRScanner = false
     @State private var confirmCall = false
     @State private var confirmForget = false
 
@@ -37,12 +40,14 @@ struct MuseLinkView: View {
                         Button { muse.connect() } label: { ActionRow("Check the connection") }
                         Group {
                             Button("Unlink…", role: .destructive) { confirmForget = true }
+                            DisclosureGroup("Pair again with a Mac (QR)") { macPairSection }
                             DisclosureGroup("Pair again with another phone (MG-ios)") { blePairer }
                             DisclosureGroup("Paste the link details again") { editor }
                         }.disabled(busy || muse.probingCall)
                     } else {
-                        blePairer.disabled(busy)
-                        DisclosureGroup("Import JSON from a Mac or PC") { editor.disabled(busy) }
+                        macPairSection.disabled(busy)
+                        DisclosureGroup("Pair with another phone without a Mac (MG-ios)") { blePairer.disabled(busy) }
+                        DisclosureGroup("Paste JSON manually") { editor.disabled(busy) }
                     }
                 } header: {
                     if !muse.paired { SectionHeading(code: "02  link", title: "Connect with the Muse app") }
@@ -75,9 +80,38 @@ struct MuseLinkView: View {
             }
         }
         .onDisappear { peripheral.stop() }
+        .sheet(isPresented: $showQRScanner) {
+            QRCodeScannerSheet { scanned in
+                problem = muse.importPairingJSON(scanned)
+                if problem == nil { pairingJSON = "" }
+            }
+        }
         .confirmationDialog("Once unlinked, Muse cannot use this iPhone until the link details are imported again", isPresented: $confirmForget, titleVisibility: .visible) {
             Button("Unlink", role: .destructive) { muse.forget() }
             Button("Not now", role: .cancel) {}
+        }
+    }
+
+    @ViewBuilder private var macPairSection: some View {
+        Text("1. Send the MuseDive Pair link to your Mac via AirDrop and open it.\n2. Pair MG-mac in the iPhone Muse app and tap “Use current connection” (no Wi-Fi password needed).\n3. Scan the QR code shown on your Mac.")
+            .font(.footnote)
+        ShareLink(item: Self.macPairDownloadURL) {
+            ActionRow("Send Mac app link (AirDrop…)")
+        }
+        Button {
+            UIPasteboard.general.string = Self.macPairDownloadURL.absoluteString
+            copiedLink = true
+            DispatchQueue.main.asyncAfter(deadline: .now() + 2.0) { copiedLink = false }
+        } label: {
+            Text(copiedLink ? "Copied Mac app link" : "Copy Mac app link")
+        }
+        Button {
+            showQRScanner = true
+        } label: {
+            ActionRow("Scan QR code from Mac")
+        }
+        if let problem {
+            Text(problem).font(.caption).foregroundStyle(Theme.caution)
         }
     }
 

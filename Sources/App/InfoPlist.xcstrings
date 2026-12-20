@@ -11,6 +11,16 @@
         }
       }
     },
+    "NSCameraUsageDescription": {
+      "localizations": {
+        "ja": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "MacのMuseDive Pairに表示されるペアリング用QRコードを読み取ります。"
+          }
+        }
+      }
+    },
     "NSMicrophoneUsageDescription": {
       "localizations": {
         "ja": {

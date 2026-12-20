@@ -81,6 +81,16 @@
         }
       }
     },
+    "1. Send the MuseDive Pair link to your Mac via AirDrop and open it.\n2. Pair MG-mac in the iPhone Muse app and tap “Use current connection” (no Wi-Fi password needed).\n3. Scan the QR code shown on your Mac.": {
+      "localizations": {
+        "ja": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "1. 下のボタンからAirDrop等でMacへダウンロードリンクを送り、MuseDive Pairを開きます。\n2. iPhoneの公式Museアプリで「MG-mac」を選び、Wi-Fi画面で「Use current connection」をタップします（パスワード不要）。\n3. Mac画面に出たQRコードを下のボタンから読み取ります。"
+          }
+        }
+      }
+    },
     "10 min": {
       "localizations": {
         "ja": {
@@ -197,6 +207,16 @@
           "stringUnit": {
             "state": "translated",
             "value": "設定でMuseDiveのBluetoothアクセスを許可してください。"
+          }
+        }
+      }
+    },
+    "Allow camera access for MuseDive in Settings to scan the QR code.": {
+      "localizations": {
+        "ja": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "QRコードを読み取るには、設定でMuseDiveのカメラアクセスを許可してください。"
           }
         }
       }
@@ -757,6 +777,26 @@
           "stringUnit": {
             "state": "translated",
             "value": "会話をやめました"
+          }
+        }
+      }
+    },
+    "Copied Mac app link": {
+      "localizations": {
+        "ja": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "リンクをコピーしました"
+          }
+        }
+      }
+    },
+    "Copy Mac app link": {
+      "localizations": {
+        "ja": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Macアプリのリンクをコピー"
           }
         }
       }
@@ -2141,6 +2181,16 @@
         }
       }
     },
+    "Pair again with a Mac (QR)": {
+      "localizations": {
+        "ja": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Macで再ペアリング（QR）"
+          }
+        }
+      }
+    },
     "Pair again with another phone (MG-ios)": {
       "localizations": {
         "ja": {
@@ -2167,6 +2217,16 @@
           "stringUnit": {
             "state": "translated",
             "value": "ボードとのペアリングをやり直してください"
+          }
+        }
+      }
+    },
+    "Pair with another phone without a Mac (MG-ios)": {
+      "localizations": {
+        "ja": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "別スマホだけでペアリング（Mac不要・MG-ios）"
           }
         }
       }
@@ -2211,6 +2271,16 @@
         }
       }
     },
+    "Paste JSON manually": {
+      "localizations": {
+        "ja": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "JSONを手動で貼り付ける"
+          }
+        }
+      }
+    },
     "Paste the link details again": {
       "localizations": {
         "ja": {
@@ -2227,6 +2297,16 @@
           "stringUnit": {
             "state": "translated",
             "value": "画面に触れないでください。画面の共有を尋ねるシートが出たら「%@」を選んでください。"
+          }
+        }
+      }
+    },
+    "Point the camera at the QR code shown in MuseDive Pair on your Mac.": {
+      "localizations": {
+        "ja": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "MacのMuseDive Pairに表示されたQRコードをカメラに映してください。"
           }
         }
       }
@@ -2471,6 +2551,26 @@
         }
       }
     },
+    "Scan QR code": {
+      "localizations": {
+        "ja": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "QRコードを読み取る"
+          }
+        }
+      }
+    },
+    "Scan QR code from Mac": {
+      "localizations": {
+        "ja": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "MacのQRコードを読み取る"
+          }
+        }
+      }
+    },
     "Screen sharing": {
       "localizations": {
         "ja": {
@@ -2547,6 +2647,16 @@
           "stringUnit": {
             "state": "translated",
             "value": "秒数は 0.2〜5 にしてください"
+          }
+        }
+      }
+    },
+    "Send Mac app link (AirDrop…)": {
+      "localizations": {
+        "ja": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Macアプリのリンクを送る（AirDrop等）"
           }
         }
       }
@@ -3087,6 +3197,16 @@
           "stringUnit": {
             "state": "translated",
             "value": "ボードで設定アプリのバッテリー画面を開いて、動きを確かめます。"
+          }
+        }
+      }
+    },
+    "The camera is not available on this device.": {
+      "localizations": {
+        "ja": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "この端末ではカメラを利用できません。"
           }
         }
       }

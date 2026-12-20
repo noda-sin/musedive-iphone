@@ -149,6 +149,12 @@ struct SetupView: View {
                 advancePastMusePairing()
             }
         }
+        .onChange(of: progress.assistiveTouch) { _, ready in
+            if ready && currentPage == .assistiveTouch,
+               let nextIdx = pages.firstIndex(of: .permissions) {
+                currentIndex = nextIdx
+            }
+        }
     }
 
     private func isMusePage(_ page: Page) -> Bool {

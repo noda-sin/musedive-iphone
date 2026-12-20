@@ -1101,6 +1101,16 @@
         }
       }
     },
+    "Do not tap with your finger": {
+      "localizations": {
+        "ja": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "指で触らずにお待ちください"
+          }
+        }
+      }
+    },
     "ESP32 board": {
       "localizations": {
         "ja": {
@@ -3617,6 +3627,16 @@
           "stringUnit": {
             "state": "translated",
             "value": "ボードで設定アプリのバッテリー画面を開いて、動きを確かめます。"
+          }
+        }
+      }
+    },
+    "The board will click here automatically": {
+      "localizations": {
+        "ja": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "ボードがここを自動で押します"
           }
         }
       }

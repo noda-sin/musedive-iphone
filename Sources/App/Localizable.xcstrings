@@ -241,6 +241,16 @@
         }
       }
     },
+    "Already have pairing JSON? Paste it": {
+      "localizations": {
+        "ja": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "ペアリングJSONを持っている場合はこちら"
+          }
+        }
+      }
+    },
     "Already set ✓": {
       "localizations": {
         "ja": {
@@ -327,6 +337,16 @@
           "stringUnit": {
             "state": "translated",
             "value": "ひとつ前へ"
+          }
+        }
+      }
+    },
+    "Because an iPhone cannot pair with itself over Bluetooth, use either your Mac or a second phone for a one-time 1-minute setup.": {
+      "localizations": {
+        "ja": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "iPhone1台同士ではBluetooth接続できないため、初回だけMacか別スマホを使って約1分でつなぎます。"
           }
         }
       }
@@ -811,12 +831,32 @@
         }
       }
     },
+    "Copied link": {
+      "localizations": {
+        "ja": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "リンクをコピーしました"
+          }
+        }
+      }
+    },
     "Copy Mac app link": {
       "localizations": {
         "ja": {
           "stringUnit": {
             "state": "translated",
             "value": "Macアプリのリンクをコピー"
+          }
+        }
+      }
+    },
+    "Copy link instead": {
+      "localizations": {
+        "ja": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "リンクをコピーする"
           }
         }
       }
@@ -1081,6 +1121,16 @@
         }
       }
     },
+    "Enter your Muse SDK token (mgst_…) and tap Start. On the other phone's Muse app, enable Allow community devices, select “MG-ios”, and tap “Use current connection”.": {
+      "localizations": {
+        "ja": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Muse SDKトークン（mgst_…）を入れて開始を押し、別スマホの公式Museアプリで「Allow community devices」をオンにして「MG-ios」→「Use current connection」を選んでください。"
+          }
+        }
+      }
+    },
     "Everything is ready. Tap Start to return home.": {
       "localizations": {
         "ja": {
@@ -1181,6 +1231,26 @@
         }
       }
     },
+    "How would you like to pair?": {
+      "localizations": {
+        "ja": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "どうやってつなぎますか？"
+          }
+        }
+      }
+    },
+    "I see the QR code": {
+      "localizations": {
+        "ja": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "QRが出た → 次へ"
+          }
+        }
+      }
+    },
     "Idle": {
       "localizations": {
         "ja": {
@@ -1257,6 +1327,16 @@
           "stringUnit": {
             "state": "translated",
             "value": "%1$@ で %2$@ をオンにし、続けて「フルアクセスを許可」をオンにして許可します。"
+          }
+        }
+      }
+    },
+    "In Muse Pair on your Mac, select the “MuseDive” tab, enter your SDK token (mgst_…), and start pairing.": {
+      "localizations": {
+        "ja": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "MacのMuse Pairで「MuseDive」タブを選び、SDKトークン（mgst_…）を入力してペアリングを開始します。"
           }
         }
       }
@@ -2161,6 +2241,26 @@
         }
       }
     },
+    "Open Camera & Scan QR": {
+      "localizations": {
+        "ja": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "カメラでQRコードを読み取る"
+          }
+        }
+      }
+    },
+    "Open Muse Pair on your Mac": {
+      "localizations": {
+        "ja": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "MacでMuse Pairを開く"
+          }
+        }
+      }
+    },
     "Open Settings": {
       "localizations": {
         "ja": {
@@ -2177,6 +2277,26 @@
           "stringUnit": {
             "state": "translated",
             "value": "バッテリーの画面を開いて"
+          }
+        }
+      }
+    },
+    "Open the official Muse app on this iPhone → Settings → Devices → Developer mode → enable “Allow community devices” → Add Device → choose “MG-mac”.": {
+      "localizations": {
+        "ja": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "このiPhoneの公式Museアプリで「設定→Devices→Developer mode→Allow community devices」をオンにし、「Add Device→MG-mac」を選びます。"
+          }
+        }
+      }
+    },
+    "Opened on Mac": {
+      "localizations": {
+        "ja": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Macで開いた → 次へ"
           }
         }
       }
@@ -2221,6 +2341,16 @@
         }
       }
     },
+    "Pair MG-mac in the Muse app": {
+      "localizations": {
+        "ja": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "公式MuseアプリでMG-macをつなぐ"
+          }
+        }
+      }
+    },
     "Pair again with a Mac (QR)": {
       "localizations": {
         "ja": {
@@ -2257,6 +2387,26 @@
           "stringUnit": {
             "state": "translated",
             "value": "ボードとのペアリングをやり直してください"
+          }
+        }
+      }
+    },
+    "Pair with Muse": {
+      "localizations": {
+        "ja": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Museとペアリング"
+          }
+        }
+      }
+    },
+    "Pair with a second phone": {
+      "localizations": {
+        "ja": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "別スマホと直接ペアリング"
           }
         }
       }
@@ -2321,6 +2471,16 @@
         }
       }
     },
+    "Paste pairing JSON": {
+      "localizations": {
+        "ja": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "ペアリングJSONを貼り付け"
+          }
+        }
+      }
+    },
     "Paste the link details again": {
       "localizations": {
         "ja": {
@@ -2347,6 +2507,16 @@
           "stringUnit": {
             "state": "translated",
             "value": "MacのMuse Pairに表示されたQRコードをカメラに映してください。"
+          }
+        }
+      }
+    },
+    "Point this iPhone's camera at the QR code shown in Muse Pair. MuseDive will link automatically.": {
+      "localizations": {
+        "ja": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "MacのMuse Pairに出たQRコードをカメラに映すだけで自動的に連携されます。"
           }
         }
       }
@@ -2611,6 +2781,16 @@
         }
       }
     },
+    "Scan the QR code on your Mac": {
+      "localizations": {
+        "ja": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "MacのQRコードを読み取る"
+          }
+        }
+      }
+    },
     "Screen sharing": {
       "localizations": {
         "ja": {
@@ -2701,12 +2881,32 @@
         }
       }
     },
+    "Send link via AirDrop…": {
+      "localizations": {
+        "ja": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "AirDropでMacへ送る…"
+          }
+        }
+      }
+    },
     "Send now": {
       "localizations": {
         "ja": {
           "stringUnit": {
             "state": "translated",
             "value": "今すぐ送る"
+          }
+        }
+      }
+    },
+    "Send the Muse Pair app via AirDrop, pair once, and scan the QR code.": {
+      "localizations": {
+        "ja": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "AirDropでMuse PairをMacへ送り、1回ペアリングしてQRを読み取ります。"
           }
         }
       }
@@ -3137,6 +3337,16 @@
           "stringUnit": {
             "state": "translated",
             "value": "タップ"
+          }
+        }
+      }
+    },
+    "Tap below and choose your Mac in AirDrop. Your Mac will download Muse Pair automatically—unzip and open it.": {
+      "localizations": {
+        "ja": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "下のボタンからAirDropでMacを選ぶと自動でダウンロードが始まります。解凍してMuse Pairを開いてください。"
           }
         }
       }
@@ -3721,6 +3931,16 @@
         }
       }
     },
+    "Tip: If MG-mac disconnects right away, open iPhone Settings → Bluetooth, forget any old entry for your Mac, toggle Bluetooth off/on, and retry.": {
+      "localizations": {
+        "ja": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "ヒント：すぐ切れる場合はiPhoneの「設定→Bluetooth」からMacの古い登録を削除し、Bluetoothをオフ→オンにしてやり直してください。"
+          }
+        }
+      }
+    },
     "To the Home Screen": {
       "localizations": {
         "ja": {
@@ -3921,6 +4141,16 @@
         }
       }
     },
+    "Use another iPhone or Android with the official Muse app installed.": {
+      "localizations": {
+        "ja": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "公式Museアプリが入った別のiPhoneやAndroidで直接つなぎます。"
+          }
+        }
+      }
+    },
     "Use the iPhone upright": {
       "localizations": {
         "ja": {
@@ -4007,6 +4237,16 @@
           "stringUnit": {
             "state": "translated",
             "value": "見えるもの・送るもの"
+          }
+        }
+      }
+    },
+    "When asked for Wi-Fi, tap “Use current connection” (no password needed). A QR code will appear on your Mac.": {
+      "localizations": {
+        "ja": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Wi-Fi画面が出たら「Use current connection」をタップしてください（パスワード不要）。Mac画面にQRコードが出ます。"
           }
         }
       }
@@ -4107,6 +4347,26 @@
           "stringUnit": {
             "state": "translated",
             "value": "MuseDive のショートカットを AssistiveTouch の %@ に割り当てると、どのアプリからでも押すだけで話せます。MuseDive が設定するか、一度使うと ✓ が付きます。"
+          }
+        }
+      }
+    },
+    "With a Mac (Recommended)": {
+      "localizations": {
+        "ja": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Macとつなぐ（おすすめ）"
+          }
+        }
+      }
+    },
+    "With a second phone (No Mac)": {
+      "localizations": {
+        "ja": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "別のスマホとつなぐ（Mac不要）"
           }
         }
       }

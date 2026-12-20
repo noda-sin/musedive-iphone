@@ -10,10 +10,22 @@ extension MuseBridge {
 struct MuseLinkView: View {
     static var nameNotice: String { String(localized: "Muse sees this iPhone as “\(MuseBridge.displayName)”.") }
     static let macPairDownloadURL = URL(string: "https://museearth.ai/download/muse-pair")!
+
+    private enum WizardStep: Equatable {
+        case chooseMethod
+        case macSendLink
+        case macPairInMuse
+        case macScanQR
+        case secondPhoneBLE
+        case pasteJSON
+    }
+
     @ObservedObject var muse: MuseBridge
     /// Waiting or at work: the link may be looked at but not undone or replaced until "止める".
     let busy: Bool
+    @Environment(\.dismiss) private var dismiss
     @StateObject private var peripheral = MuseBLEPeripheral()
+    @State private var step: WizardStep = .chooseMethod
     @State private var sdkToken = ""
     @State private var pairingJSON = ""
     @State private var problem: String?
@@ -21,8 +33,390 @@ struct MuseLinkView: View {
     @State private var showQRScanner = false
     @State private var confirmCall = false
     @State private var confirmForget = false
+    @State private var startedUnpaired = false
 
     var body: some View {
+        Group {
+            if muse.paired {
+                pairedManagementView
+            } else {
+                unpairedWizardView
+            }
+        }
+        .navigationTitle(muse.paired ? Text("Connect Muse") : Text("Pair with Muse"))
+        .navigationBarTitleDisplayMode(.inline)
+        .tint(Theme.ink)
+        .onAppear {
+            startedUnpaired = !muse.paired
+            peripheral.onPaired = { record in
+                muse.importPairingRecord(record)
+            }
+        }
+        .onDisappear { peripheral.stop() }
+        .onChange(of: muse.paired) { _, isPaired in
+            if isPaired && startedUnpaired {
+                dismiss()
+            }
+        }
+        .sheet(isPresented: $showQRScanner) {
+            QRCodeScannerSheet { scanned in
+                problem = muse.importPairingJSON(scanned)
+                if problem == nil { pairingJSON = "" }
+            }
+        }
+        .confirmationDialog("Once unlinked, Muse cannot use this iPhone until the link details are imported again", isPresented: $confirmForget, titleVisibility: .visible) {
+            Button("Unlink", role: .destructive) {
+                step = .chooseMethod
+                muse.forget()
+            }
+            Button("Not now", role: .cancel) {}
+        }
+    }
+
+    // MARK: - Unpaired: 1-page-per-step Wizard
+
+    private var wizardProgressIndex: Int {
+        switch step {
+        case .chooseMethod: return 0
+        case .macSendLink, .secondPhoneBLE, .pasteJSON: return 1
+        case .macPairInMuse: return 2
+        case .macScanQR: return 3
+        }
+    }
+
+    private var wizardTotalSteps: Int {
+        switch step {
+        case .secondPhoneBLE, .pasteJSON: return 2
+        default: return 4
+        }
+    }
+
+    private var unpairedWizardView: some View {
+        VStack(spacing: 0) {
+            HStack(spacing: 6) {
+                ForEach(0..<wizardTotalSteps, id: \.self) { idx in
+                    Capsule()
+                        .fill(idx == wizardProgressIndex ? Theme.hero : (idx < wizardProgressIndex ? Theme.listen : Theme.ink.opacity(0.18)))
+                        .frame(height: idx == wizardProgressIndex ? 8 : 6)
+                }
+            }
+            .padding(.horizontal, 24)
+            .padding(.top, 12)
+            .padding(.bottom, 8)
+
+            ScrollView {
+                VStack(alignment: .leading, spacing: 20) {
+                    switch step {
+                    case .chooseMethod: chooseMethodPage
+                    case .macSendLink: macSendLinkPage
+                    case .macPairInMuse: macPairInMusePage
+                    case .macScanQR: macScanQRPage
+                    case .secondPhoneBLE: secondPhonePage
+                    case .pasteJSON: pasteJSONPage
+                    }
+                }
+                .padding(24)
+            }
+
+            if step != .chooseMethod {
+                Divider()
+                HStack(spacing: 12) {
+                    Button("Back") { goBack() }
+                        .buttonStyle(InstrumentKey())
+                    Spacer()
+                    if let nextTitle = primaryNextLabel {
+                        Button { goNext() } label: {
+                            Text(nextTitle)
+                                .font(.headline)
+                                .padding(.vertical, 11)
+                                .padding(.horizontal, 20)
+                                .foregroundStyle(.white)
+                                .background(Theme.hero, in: RoundedRectangle(cornerRadius: 12))
+                        }
+                    }
+                }
+                .padding(.horizontal, 24)
+                .padding(.vertical, 14)
+                .background(Theme.paper)
+            }
+        }
+        .background(Theme.paper.ignoresSafeArea())
+        .foregroundStyle(Theme.ink)
+    }
+
+    private var primaryNextLabel: LocalizedStringKey? {
+        switch step {
+        case .macSendLink: return "Opened on Mac"
+        case .macPairInMuse: return "I see the QR code"
+        default: return nil
+        }
+    }
+
+    private func goBack() {
+        problem = nil
+        switch step {
+        case .chooseMethod: break
+        case .macSendLink, .secondPhoneBLE, .pasteJSON:
+            peripheral.stop()
+            step = .chooseMethod
+        case .macPairInMuse:
+            step = .macSendLink
+        case .macScanQR:
+            step = .macPairInMuse
+        }
+    }
+
+    private func goNext() {
+        problem = nil
+        switch step {
+        case .macSendLink: step = .macPairInMuse
+        case .macPairInMuse: step = .macScanQR
+        default: break
+        }
+    }
+
+    // Page 1: Choose method
+    @ViewBuilder private var chooseMethodPage: some View {
+        Text("How would you like to pair?")
+            .font(.title2.bold())
+        Text("Because an iPhone cannot pair with itself over Bluetooth, use either your Mac or a second phone for a one-time 1-minute setup.")
+            .font(.subheadline)
+            .foregroundStyle(Theme.ink2)
+
+        Button {
+            step = .macSendLink
+        } label: {
+            VStack(alignment: .leading, spacing: 6) {
+                HStack {
+                    Image(systemName: "laptopcomputer")
+                        .font(.title3)
+                        .foregroundStyle(Theme.hero)
+                    Text("With a Mac (Recommended)")
+                        .font(.headline)
+                    Spacer()
+                    Image(systemName: "chevron.right")
+                        .foregroundStyle(Theme.ink2)
+                }
+                Text("Send the Muse Pair app via AirDrop, pair once, and scan the QR code.")
+                    .font(.footnote)
+                    .foregroundStyle(Theme.ink2)
+                    .multilineTextAlignment(.leading)
+            }
+            .padding(16)
+            .frame(maxWidth: .infinity, alignment: .leading)
+            .background(Theme.surface, in: RoundedRectangle(cornerRadius: 14))
+        }
+        .buttonStyle(.plain)
+
+        Button {
+            step = .secondPhoneBLE
+        } label: {
+            VStack(alignment: .leading, spacing: 6) {
+                HStack {
+                    Image(systemName: "iphone.gen3")
+                        .font(.title3)
+                        .foregroundStyle(Theme.listen)
+                    Text("With a second phone (No Mac)")
+                        .font(.headline)
+                    Spacer()
+                    Image(systemName: "chevron.right")
+                        .foregroundStyle(Theme.ink2)
+                }
+                Text("Use another iPhone or Android with the official Muse app installed.")
+                    .font(.footnote)
+                    .foregroundStyle(Theme.ink2)
+                    .multilineTextAlignment(.leading)
+            }
+            .padding(16)
+            .frame(maxWidth: .infinity, alignment: .leading)
+            .background(Theme.surface, in: RoundedRectangle(cornerRadius: 14))
+        }
+        .buttonStyle(.plain)
+
+        Button("Already have pairing JSON? Paste it") {
+            step = .pasteJSON
+        }
+        .font(.footnote)
+        .foregroundStyle(Theme.ink2)
+        .padding(.top, 8)
+    }
+
+    // Page 2 (Mac): Send link via AirDrop
+    @ViewBuilder private var macSendLinkPage: some View {
+        Text("Open Muse Pair on your Mac")
+            .font(.title2.bold())
+        Text("Tap below and choose your Mac in AirDrop. Your Mac will download Muse Pair automatically—unzip and open it.")
+            .font(.subheadline)
+            .foregroundStyle(Theme.ink2)
+
+        ShareLink(item: Self.macPairDownloadURL) {
+            Label("Send link via AirDrop…", systemImage: "square.and.arrow.up")
+                .font(.headline)
+                .frame(maxWidth: .infinity)
+                .padding(.vertical, 14)
+                .foregroundStyle(.white)
+                .background(Theme.hero, in: RoundedRectangle(cornerRadius: 14))
+        }
+
+        Button {
+            UIPasteboard.general.string = Self.macPairDownloadURL.absoluteString
+            copiedLink = true
+            DispatchQueue.main.asyncAfter(deadline: .now() + 2.0) { copiedLink = false }
+        } label: {
+            Text(copiedLink ? "Copied link" : "Copy link instead")
+                .frame(maxWidth: .infinity)
+        }
+        .buttonStyle(InstrumentKey())
+    }
+
+    // Page 3 (Mac): Pair MG-mac in Muse app
+    @ViewBuilder private var macPairInMusePage: some View {
+        Text("Pair MG-mac in the Muse app")
+            .font(.title2.bold())
+
+        VStack(alignment: .leading, spacing: 14) {
+            numberedRow(1, "In Muse Pair on your Mac, select the “MuseDive” tab, enter your SDK token (mgst_…), and start pairing.")
+            numberedRow(2, "Open the official Muse app on this iPhone → Settings → Devices → Developer mode → enable “Allow community devices” → Add Device → choose “MG-mac”.")
+            numberedRow(3, "When asked for Wi-Fi, tap “Use current connection” (no password needed). A QR code will appear on your Mac.")
+        }
+
+        Text("Tip: If MG-mac disconnects right away, open iPhone Settings → Bluetooth, forget any old entry for your Mac, toggle Bluetooth off/on, and retry.")
+            .font(.caption)
+            .foregroundStyle(Theme.ink2)
+            .padding(12)
+            .background(Theme.surface, in: RoundedRectangle(cornerRadius: 12))
+    }
+
+    // Page 4 (Mac): Scan QR
+    @ViewBuilder private var macScanQRPage: some View {
+        Text("Scan the QR code on your Mac")
+            .font(.title2.bold())
+        Text("Point this iPhone's camera at the QR code shown in Muse Pair. MuseDive will link automatically.")
+            .font(.subheadline)
+            .foregroundStyle(Theme.ink2)
+
+        Button {
+            showQRScanner = true
+        } label: {
+            Label("Open Camera & Scan QR", systemImage: "qrcode.viewfinder")
+                .font(.headline)
+                .frame(maxWidth: .infinity)
+                .padding(.vertical, 14)
+                .foregroundStyle(.white)
+                .background(Theme.hero, in: RoundedRectangle(cornerRadius: 14))
+        }
+
+        if let problem {
+            Text(problem)
+                .font(.caption)
+                .foregroundStyle(Theme.stop)
+        }
+    }
+
+    // 2nd phone path: MG-ios BLE peripheral
+    @ViewBuilder private var secondPhonePage: some View {
+        Text("Pair with a second phone")
+            .font(.title2.bold())
+        Text("Enter your Muse SDK token (mgst_…) and tap Start. On the other phone's Muse app, enable Allow community devices, select “MG-ios”, and tap “Use current connection”.")
+            .font(.subheadline)
+            .foregroundStyle(Theme.ink2)
+
+        SecureField("Muse SDK token (mgst_…)", text: $sdkToken)
+            .font(Theme.Typography.raw)
+            .textInputAutocapitalization(.never)
+            .autocorrectionDisabled()
+            .padding(12)
+            .background(Theme.surface, in: RoundedRectangle(cornerRadius: 10))
+            .disabled(peripheral.isRunning)
+
+        if peripheral.isRunning {
+            Button("Stop Bluetooth pairing", role: .destructive) { peripheral.stop() }
+                .buttonStyle(InstrumentKey())
+        } else {
+            Button {
+                peripheral.start(sdkToken: sdkToken)
+            } label: {
+                Text("Start Bluetooth pairing (MG-ios)")
+                    .font(.headline)
+                    .frame(maxWidth: .infinity)
+                    .padding(.vertical, 14)
+                    .foregroundStyle(.white)
+                    .background(
+                        sdkToken.trimmingCharacters(in: .whitespacesAndNewlines).isEmpty ? Theme.socket : Theme.hero,
+                        in: RoundedRectangle(cornerRadius: 14)
+                    )
+            }
+            .disabled(sdkToken.trimmingCharacters(in: .whitespacesAndNewlines).isEmpty)
+        }
+
+        switch peripheral.phase {
+        case .idle: EmptyView()
+        case .starting: ProgressView("Starting Bluetooth…")
+        case .advertising:
+            VStack(alignment: .leading, spacing: 8) {
+                ProgressView("Waiting for the Muse app to select MG-ios…")
+                if peripheral.showRecoveryHint {
+                    Text("If it disconnects right away, open Settings → Bluetooth on the other phone, forget any old entry for this device, toggle Bluetooth off and on, and retry.")
+                        .font(.caption)
+                        .foregroundStyle(Theme.ink2)
+                }
+            }
+        case .connected:
+            ProgressView("Connected. Tap “Use current connection” in the Muse app…")
+        case .paired(let nodeId):
+            Text("Linked to Muse (\(nodeId)).").font(.footnote).foregroundStyle(Theme.listen)
+        case .failed(let message):
+            Text(message).font(.caption).foregroundStyle(Theme.stop)
+        }
+    }
+
+    // Manual JSON paste fallback
+    @ViewBuilder private var pasteJSONPage: some View {
+        Text("Paste pairing JSON")
+            .font(.title2.bold())
+        TextEditor(text: $pairingJSON)
+            .font(Theme.Typography.raw)
+            .frame(minHeight: 140)
+            .padding(8)
+            .background(Theme.surface, in: RoundedRectangle(cornerRadius: 10))
+            .textInputAutocapitalization(.never)
+            .autocorrectionDisabled()
+        if let problem {
+            Text(problem).font(.caption).foregroundStyle(Theme.stop)
+        }
+        Button {
+            problem = muse.importPairingJSON(pairingJSON)
+            if problem == nil { pairingJSON = "" }
+        } label: {
+            Text("Import")
+                .font(.headline)
+                .frame(maxWidth: .infinity)
+                .padding(.vertical, 14)
+                .foregroundStyle(.white)
+                .background(
+                    pairingJSON.trimmingCharacters(in: .whitespacesAndNewlines).isEmpty ? Theme.socket : Theme.hero,
+                    in: RoundedRectangle(cornerRadius: 14)
+                )
+        }
+        .disabled(pairingJSON.trimmingCharacters(in: .whitespacesAndNewlines).isEmpty)
+    }
+
+    private func numberedRow(_ number: Int, _ text: LocalizedStringKey) -> some View {
+        HStack(alignment: .top, spacing: 12) {
+            Text("\(number)")
+                .font(Theme.mono.bold())
+                .frame(width: 24, height: 24)
+                .foregroundStyle(.white)
+                .background(Theme.hero, in: Circle())
+            Text(text)
+                .font(.subheadline)
+                .fixedSize(horizontal: false, vertical: true)
+        }
+    }
+
+    // MARK: - Paired: Status & Management
+
+    private var pairedManagementView: some View {
         Form {
             Group {
                 Section {
@@ -36,22 +430,13 @@ struct MuseLinkView: View {
                     }
                 } header: { SectionHeading(code: "01  status", title: "Right now") }
                 Section {
-                    if muse.paired {
-                        Button { muse.connect() } label: { ActionRow("Check the connection") }
-                        Group {
-                            Button("Unlink…", role: .destructive) { confirmForget = true }
-                            DisclosureGroup("Pair again with a Mac (QR)") { macPairSection }
-                            DisclosureGroup("Pair again with another phone (MG-ios)") { blePairer }
-                            DisclosureGroup("Paste the link details again") { editor }
-                        }.disabled(busy || muse.probingCall)
-                    } else {
-                        macPairSection.disabled(busy)
-                        DisclosureGroup("Pair with another phone without a Mac (MG-ios)") { blePairer.disabled(busy) }
-                        DisclosureGroup("Paste JSON manually") { editor.disabled(busy) }
-                    }
-                } header: {
-                    if !muse.paired { SectionHeading(code: "02  link", title: "Connect with the Muse app") }
-                } footer: { Text(busy ? String(localized: "Until “Stop” is pressed, the link cannot be undone or replaced.") + "\n" + Self.nameNotice : Self.nameNotice).foregroundStyle(Theme.ink2) }
+                    Button { muse.connect() } label: { ActionRow("Check the connection") }
+                    Button("Unlink…", role: .destructive) { confirmForget = true }
+                        .disabled(busy || muse.probingCall)
+                } footer: {
+                    Text(busy ? String(localized: "Until “Stop” is pressed, the link cannot be undone or replaced.") + "\n" + Self.nameNotice : Self.nameNotice)
+                        .foregroundStyle(Theme.ink2)
+                }
                 Section {
                     Button {
                         confirmCall = true
@@ -72,104 +457,8 @@ struct MuseLinkView: View {
                 }
             }.listRowBackground(Theme.surface)
         }
-        .navigationTitle("Connect Muse")
-        .tint(Theme.ink).scrollContentBackground(.hidden).background(Theme.paper)
-        .onAppear {
-            peripheral.onPaired = { record in
-                muse.importPairingRecord(record)
-            }
-        }
-        .onDisappear { peripheral.stop() }
-        .sheet(isPresented: $showQRScanner) {
-            QRCodeScannerSheet { scanned in
-                problem = muse.importPairingJSON(scanned)
-                if problem == nil { pairingJSON = "" }
-            }
-        }
-        .confirmationDialog("Once unlinked, Muse cannot use this iPhone until the link details are imported again", isPresented: $confirmForget, titleVisibility: .visible) {
-            Button("Unlink", role: .destructive) { muse.forget() }
-            Button("Not now", role: .cancel) {}
-        }
-    }
-
-    @ViewBuilder private var macPairSection: some View {
-        Text("1. Send the Muse Pair link to your Mac via AirDrop, open Muse Pair, and choose the MuseDive tab.\n2. Pair MG-mac in the iPhone Muse app and tap “Use current connection” (no Wi-Fi password needed).\n3. Scan the QR code shown on your Mac.")
-            .font(.footnote)
-        ShareLink(item: Self.macPairDownloadURL) {
-            ActionRow("Send Mac app link (AirDrop…)")
-        }
-        Button {
-            UIPasteboard.general.string = Self.macPairDownloadURL.absoluteString
-            copiedLink = true
-            DispatchQueue.main.asyncAfter(deadline: .now() + 2.0) { copiedLink = false }
-        } label: {
-            Text(copiedLink ? "Copied Mac app link" : "Copy Mac app link")
-        }
-        Button {
-            showQRScanner = true
-        } label: {
-            ActionRow("Scan QR code from Mac")
-        }
-        if let problem {
-            Text(problem).font(.caption).foregroundStyle(Theme.caution)
-        }
-    }
-
-    @ViewBuilder private var blePairer: some View {
-        Text("With a second phone (another iPhone or Android), enter your Muse SDK token (mgst_…) and tap Start. In the official Muse app on the other phone, enable Allow community devices, choose MG-ios, and tap “Use current connection” on the Wi-Fi screen (no password needed).")
-            .font(.footnote)
-        SecureField("Muse SDK token (mgst_…)", text: $sdkToken)
-            .font(Theme.Typography.raw)
-            .textInputAutocapitalization(.never)
-            .autocorrectionDisabled()
-            .disabled(peripheral.isRunning)
-        if peripheral.isRunning {
-            Button("Stop Bluetooth pairing", role: .destructive) { peripheral.stop() }
-        } else {
-            Button {
-                peripheral.start(sdkToken: sdkToken)
-            } label: {
-                ActionRow("Start Bluetooth pairing (MG-ios)")
-            }
-            .disabled(sdkToken.trimmingCharacters(in: .whitespacesAndNewlines).isEmpty)
-        }
-        switch peripheral.phase {
-        case .idle:
-            EmptyView()
-        case .starting:
-            ProgressView("Starting Bluetooth…")
-        case .advertising:
-            VStack(alignment: .leading, spacing: 6) {
-                ProgressView("Waiting for the Muse app to select MG-ios…")
-                if peripheral.showRecoveryHint {
-                    Text("If it disconnects right away, open Settings → Bluetooth on the other phone, forget any old entry for this device, toggle Bluetooth off and on, and retry.")
-                        .font(.caption)
-                        .foregroundStyle(Theme.caution)
-                }
-            }
-        case .connected:
-            ProgressView("Connected. Tap “Use current connection” in the Muse app…")
-        case .paired(let nodeId):
-            Text("Linked to Muse (\(nodeId)).")
-                .font(.footnote)
-                .foregroundStyle(Theme.ink2)
-        case .failed(let message):
-            Text(message)
-                .font(.caption)
-                .foregroundStyle(Theme.caution)
-        }
-    }
-
-    @ViewBuilder private var editor: some View {
-        Text("On a Mac, run Scripts/muse-pair.sh (advertises MG-mac with the setup UUID), choose MG-mac in the iPhone Muse app, and tap “Use current connection” on the Wi-Fi screen (no password needed). If it drops right away, forget this Mac in iPhone Settings → Bluetooth and retry. Paste the saved JSON below.")
-            .font(.footnote)
-        TextEditor(text: $pairingJSON).font(Theme.Typography.raw).frame(minHeight: 110)
-            .textInputAutocapitalization(.never).autocorrectionDisabled()
-        if let problem { Text(problem).font(.caption).foregroundStyle(Theme.caution) }
-        Button("Import") {
-            problem = muse.importPairingJSON(pairingJSON)
-            if problem == nil { pairingJSON = "" }
-        }.disabled(pairingJSON.trimmingCharacters(in: .whitespacesAndNewlines).isEmpty)
+        .scrollContentBackground(.hidden)
+        .background(Theme.paper)
     }
 }
 #endif

@@ -12,7 +12,7 @@
 4. Follow the device prompts. If required, trust your own developer profile under Settings → General → VPN & Device Management and enable Developer Mode under Privacy & Security.
 5. Verify that MuseDive launches, that its keyboard is listed and that the screen sharing prompt appears. Cancel the prompt before sharing private content. If signing fails or the system denies screen capture, check whether the profile supports `com.apple.developer.screen-recording`. Removing the entitlement can break control.
 
-Installation does not link a Muse account. The app accepts existing pairing JSON. [First-time pairing](../README.md#get-started) still uses the Mac helper. The ESP32 installer runs separately in desktop Chrome or Edge.
+Installation does not link a Muse account. The app accepts existing pairing JSON. For [first-time pairing](../README.md#get-started), open [Muse Pair for Windows](https://museearth.ai/download/muse-pair-windows), follow its prompts and scan its QR code in MuseDive. Keep this code private. Windows pairing is unverified on hardware. The ESP32 installer runs separately in desktop Chrome or Edge.
 
 ## Build the archive
 

@@ -4,17 +4,19 @@
 
 [![Download on the App Store](https://img.shields.io/badge/App_Store-Download_Free-0D96F6?style=for-the-badge&logo=apple&logoColor=white)](https://apps.apple.com/app/musedive/id6848588987)
 
-> **Now live on the App Store (Free)!** Install directly on your iPhone — no Xcode build required: **[Download MuseDive on the App Store](https://apps.apple.com/app/musedive/id6848588987)**
+**Open-source release 0.1.3 (build 12)** lets you link your own Muse account by scanning a QR code from Muse Pair on Mac or Windows. [Set up MuseDive](#get-started)
 
 [Get started](#get-started) · [Troubleshooting](#troubleshooting) · [Flash an ESP32](https://notef-neighbor.github.io/musedive-iphone/) · [日本語ガイド](README.ja.md) · [Agent tools](docs/API-REFERENCE.md) · [Performance benchmarks](docs/PERFORMANCE.md)
 
-**[Windows test kit ZIP](https://github.com/notef-neighbor/musedive-iphone/releases/download/ios-v0.1-build7/MuseDive-Windows-test.zip)** · [Unsigned IPA](https://github.com/notef-neighbor/musedive-iphone/releases/download/ios-v0.1-build7/MuseDive-unsigned.ipa) · [SHA-256](https://github.com/notef-neighbor/musedive-iphone/releases/download/ios-v0.1-build7/MuseDive-unsigned.ipa.sha256) · [Windows installation (experimental)](docs/WINDOWS.md)
+**For developers** · [Unsigned IPA](https://github.com/notef-neighbor/musedive-iphone/releases/download/ios-v0.1.3-build12/MuseDive-unsigned.ipa) · [SHA-256](https://github.com/notef-neighbor/musedive-iphone/releases/download/ios-v0.1.3-build12/MuseDive-unsigned.ipa.sha256) · [Windows test kit ZIP](https://github.com/notef-neighbor/musedive-iphone/releases/download/ios-v0.1.3-build12/MuseDive-Windows-test.zip) · [Windows installation (experimental)](docs/WINDOWS.md)
+
+Sign the IPA before installing it. For a direct install on iPhone, use the App Store button above.
 
 ![Concept demo showing the AssistiveTouch button, Muse listening and the cursor moving across the Home Screen to open a ride app](docs/musedive.gif)
 
 *Concept demo · Rendered animation. Follow the cursor as Muse opens the ride app.*
 
-MuseDive connects your iPhone to your own Muse agent. A nearby ESP32 acts as a Bluetooth mouse and keyboard. You need a Mac for setup, then the iPhone and board can work together without it. No jailbreak required.
+MuseDive connects your iPhone to your own Muse agent. A nearby ESP32 acts as a Bluetooth mouse and keyboard. After pairing, your iPhone and board work without a computer. No jailbreak required.
 
 ## Try a first task
 
@@ -33,11 +35,22 @@ The project has tested Settings, Notes, the App Store, Japanese text and emoji i
 | --- | --- |
 | iPhone on iOS 27 or later | Runs MuseDive and shares the screen with your agent |
 | ESP32, S3, C3 or C6 with Bluetooth LE | Sends mouse and keyboard input. The team tested an M5Stack CoreS3 |
-| Mac with Xcode | Builds the app and handles initial pairing |
+| Bluetooth-enabled Mac or Windows PC, or a second phone | Links Muse once. Building from source requires Xcode on a Mac. |
 | Muse account and [SDK token](https://gadgets.muse.ai/settings/sdk-tokens) | Links your agent. Check the [SDK terms](https://gadgets.muse.ai/sdk-terms) before use |
 
 1. **Prepare your board.** Open the [firmware installer](https://notef-neighbor.github.io/musedive-iphone/) in Chrome or Edge on a computer. Flashing replaces the firmware on the board. Pair it with your iPhone over Bluetooth.
-2. **Build the iPhone app.** Run these commands on your Mac. Set your Apple team ID and device UDID in the local configuration before building.
+2. **Install MuseDive.** Use the [App Store](https://apps.apple.com/app/musedive/id6848588987) or sign and install the open-source IPA.
+3. **Open Muse Pair** on [Mac](https://museearth.ai/download/muse-pair) or [Windows](https://museearth.ai/download/muse-pair-windows). Enter your SDK token. In the Muse app, go to **Settings → Devices** and add the device named by Muse Pair.
+4. **Scan the QR code.** In MuseDive on iPhone, choose your computer platform and scan the code displayed by Muse Pair. The code contains account credentials. Keep it private and avoid screenshots.
+5. **Finish setup.** Follow the in-app guide to enable AssistiveTouch and connect your board. Then [try a first task](#try-a-first-task).
+
+Mac QR pairing has been tested on an iPhone. Windows pairing and Windows IPA signing are unverified on hardware. To pair with a second phone instead, start Bluetooth pairing in MuseDive and select `MG-ios` in the Muse app on the other phone.
+
+### Optional Mac developer setup
+
+Skip manual pairing if you already scanned the QR code.
+
+1. **Build the iPhone app.** Run these commands on your Mac. Set your Apple team ID and device UDID in the local configuration before building.
 
    ```sh
    git clone https://github.com/notef-neighbor/musedive-iphone.git
@@ -48,7 +61,7 @@ The project has tested Settings, Notes, the App Store, Japanese text and emoji i
    bash Scripts/device.sh install
    ```
 
-3. **Pair Muse once.** Save your SDK token in a private file outside the repository. Start the pairing helper on the Mac.
+2. **Pair manually if needed.** Save your SDK token in a private file outside the repository. Start the pairing helper on the Mac.
 
    ```sh
    bash Scripts/muse-pair.sh --token-file /path/to/sdk-token --out Config/muse-pairing.json
@@ -60,7 +73,7 @@ The project has tested Settings, Notes, the App Store, Japanese text and emoji i
    bash Scripts/device.sh muse-stage Config/muse-pairing.json
    ```
 
-4. **Finish setup on iPhone.** Follow the in-app checklist. Enable AssistiveTouch, prepare the board and approve full-screen sharing when prompted. For voice control, assign the Muse shortcut to Settings → Accessibility → Touch → AssistiveTouch → Single-Tap.
+3. **Finish setup on iPhone.** Follow the in-app checklist. Enable AssistiveTouch, prepare the board and approve full-screen sharing when prompted. For voice control, assign the Muse shortcut to Settings → Accessibility → Touch → AssistiveTouch → Single-Tap.
 
 ## Troubleshooting
 

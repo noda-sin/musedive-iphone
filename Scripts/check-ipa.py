@@ -6,9 +6,9 @@ from zipfile import ZipFile
 
 root = "Payload/AdvPilot.app/"
 targets = {
-    root: "gg.neighbor.advpilot",
-    root + "PlugIns/AdvPilotWidgets.appex/": "gg.neighbor.advpilot.widgets",
-    root + "PlugIns/AgentFlickKeyboard.appex/": "gg.neighbor.advpilot.keyboard",
+    root: "com.neighbor.musedive",
+    root + "PlugIns/AdvPilotWidgets.appex/": "com.neighbor.musedive.widgets",
+    root + "PlugIns/AgentFlickKeyboard.appex/": "com.neighbor.musedive.keyboard",
 }
 with ZipFile(sys.argv[1]) as archive:
     names = archive.namelist()

@@ -114,6 +114,8 @@ cp -n Config/local.env.example Config/local.env
 bash Scripts/device.sh build && bash Scripts/device.sh install
 ```
 
+自分の Apple Developer チームで Archive して TestFlight に出すときは [docs/TESTFLIGHT.ja.md](docs/TESTFLIGHT.ja.md) を見てください。
+
 #### 2. Mac のコマンドラインで連携する場合
 iOS では同一端末内の 2 アプリ間で BLE ペアリングできないため、初回のみ Mac（または別端末）の BLE で `mgst_...` トークンを使ってペアリング鍵を取得し、iPhone のキーチェーンへ取り込みます：
 

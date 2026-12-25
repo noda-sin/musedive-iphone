@@ -3,4 +3,11 @@
 // （見本: Config/AdvPilot.local.xcconfig.example）。空のままなら連携サービスは使わない。
 ADVPILOT_BRIDGE_ORIGIN =
 ADVPILOT_BRIDGE_GATEWAY_HEADER =
+// Release の bundle ID の頭。アプリは <頭>.musedive、拡張はその下の .keyboard / .widgets になる。
+// 自分の Apple Developer チームで配るときは AdvPilot.local.xcconfig で上書きする（docs/TESTFLIGHT.ja.md）。
+ADVPILOT_BUNDLE_ID_PREFIX = com.neighbor
+// ホーム画面・設定・キーボード一覧に出る名前。Spotlight に HID で打ち込み OCR で読み返すので、
+// 英字で始まる 3〜12 文字の英数字にする（Scripts/check-project.py と Scripts/check-ipa.py が確かめる）。
+ADVPILOT_DISPLAY_NAME = MuseDive
+// DEVELOPMENT_TEAM はここでは決めない。自分のチーム ID は AdvPilot.local.xcconfig に書く。
 #include? "AdvPilot.local.xcconfig"

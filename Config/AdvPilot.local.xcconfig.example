@@ -2,3 +2,11 @@
 // xcconfig では // がコメントになるため、URL は $() で区切って書く。
 ADVPILOT_BRIDGE_ORIGIN = https:/$()/bridge.example.com
 ADVPILOT_BRIDGE_GATEWAY_HEADER = X-Gateway-Authorization
+
+// 自分の Apple Developer チームで Archive / TestFlight に出すとき（docs/TESTFLIGHT.ja.md）。使わない行は消す。
+// Release の bundle ID は <頭>.musedive / <頭>.musedive.keyboard / <頭>.musedive.widgets になる。
+// ADVPILOT_BUNDLE_ID_PREFIX = com.example
+// Apple の開発チーム ID（10 文字）。3 つのターゲットすべての署名に使う。
+// DEVELOPMENT_TEAM = XXXXXXXXXX
+// ホーム画面に出る名前を変えるとき。英字で始まる 3〜12 文字の英数字だけ。
+// ADVPILOT_DISPLAY_NAME = MuseDive

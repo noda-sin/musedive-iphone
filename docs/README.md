@@ -12,3 +12,4 @@
 | `BOARD-PROTOCOL.md` | Cardputer との通信（使う命令、実機で確かめた挙動、基板から届く指示の形） |
 | `API-REFERENCE.md` | 連携サービス（Adv Pilot Bridge）とのやり取り |
 | [KEYBOARD-BRIDGE.md](KEYBOARD-BRIDGE.md) | 端末内のキーボード連携と phone.type の入力確認 |
+| [TESTFLIGHT.ja.md](TESTFLIGHT.ja.md) | 自分の Apple Developer チームで Archive し TestFlight に出す手順 |

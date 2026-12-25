@@ -29,9 +29,22 @@ scheme=ET.parse(root/'AdvPilot.xcodeproj/xcshareddata/xcschemes/AdvPilot.xcschem
 for ref in scheme.iter('BuildableReference'):
     assert ref.attrib['BlueprintIdentifier'] in defs
 names = {plistlib.loads((root/p).read_bytes())['CFBundleDisplayName'] for p in ('Config/Info.plist', 'WidgetExtension/Info.plist', 'KeyboardExtension/Info.plist')}
-display = re.search(r'static let display = "([^"]+)"', (root/'Sources/Core/AppName.swift').read_text()).group(1)
-assert names == {display}, f'display names differ: {names} vs {display}'
+assert names == {'$(ADVPILOT_DISPLAY_NAME)'}, f'display names differ: {names}'
+xcconfig = (root/'Config/AdvPilot.xcconfig').read_text()
+display = re.search(r'static let defaultDisplay = "([^"]+)"', (root/'Sources/Core/AppName.swift').read_text()).group(1)
+assert re.search(r'(?m)^ADVPILOT_DISPLAY_NAME = (.*)$', xcconfig).group(1) == display, 'xcconfig display name != AppName'
 assert re.fullmatch(r'[A-Z][A-Za-z0-9]{2,11}', display), display  # Spotlight: typed over HID as ASCII, read back by OCR
+# Release bundle IDs come from one prefix (a local xcconfig may set it); the default stays the shipped one, and the
+# extensions sit under the app's ID as App Store Connect requires.
+assert re.search(r'(?m)^ADVPILOT_BUNDLE_ID_PREFIX = com\.neighbor$', xcconfig)
+assert xcconfig.rstrip().endswith('#include? "AdvPilot.local.xcconfig"')
+for info, suffix in [('Config/Info.plist', ''), ('KeyboardExtension/Info.plist', '.keyboard'), ('WidgetExtension/Info.plist', '.widgets')]:
+    configs = [line for line in project.splitlines() if f'INFOPLIST_FILE = {info};' in line]
+    release = [line for line in configs if 'name = Release;' in line]
+    assert len(configs) == 2 and len(release) == 1, info
+    assert all('baseConfigurationReference = 01AA0000000000000000001A;' in line for line in configs), info
+    assert f'PRODUCT_BUNDLE_IDENTIFIER = "$(ADVPILOT_BUNDLE_ID_PREFIX).musedive{suffix}";' in release[0], info
+assert 'DEVELOPMENT_TEAM' not in project  # signing team comes from the local xcconfig or the command line
 assert project.count('ASSETCATALOG_COMPILER_APPICON_NAME = AppIcon;') == 2
 # Simulator stand-ins are picked by #if in the sources, so the build settings stay the same for both SDKs.
 assert 'EXCLUDED_SOURCE_FILE_NAMES' not in project
